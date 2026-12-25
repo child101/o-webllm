@@ -13,6 +13,8 @@ const getEnv = name => {
 const rl = readline.createInterface({ input, output });
 try {
   let accessToken = getEnv('O_ACCESS_TOKEN');
+  let accessTokenHash = getEnv('O_ACCESS_TOKEN_HASH');
+  let generatedToken = false;
   let composioKey = getEnv('COMPOSIO_API_KEY');
   let createdSecrets = false;
   if (!fs.existsSync(secretsPath)) {
@@ -32,13 +34,16 @@ try {
     fs.writeFileSync(secretsPath, JSON.stringify(record, null, 2) + '\n', { mode: 0o600 });
     createdSecrets = true;
   }
-  if (!accessToken) accessToken = crypto.randomBytes(32).toString('hex');
-  const lines = envText.split(/\r?\n/).filter(Boolean).filter(line => !/^(COMPOSIO_API_KEY|O_ACCESS_TOKEN|PORT)=/.test(line));
-  lines.push('O_ACCESS_TOKEN=' + accessToken, 'PORT=3000');
+  if (!accessTokenHash) {
+    if (!accessToken) { accessToken = crypto.randomBytes(32).toString('hex'); generatedToken = true; }
+    accessTokenHash = crypto.createHash('sha256').update(accessToken).digest('hex');
+  }
+  const lines = envText.split(/\r?\n/).filter(Boolean).filter(line => !/^(COMPOSIO_API_KEY|O_ACCESS_TOKEN|O_ACCESS_TOKEN_HASH|PORT)=/.test(line));
+  lines.push('O_ACCESS_TOKEN_HASH=' + accessTokenHash, 'PORT=3000');
   fs.writeFileSync(envPath, lines.join('\n') + '\n', { mode: 0o600 });
   console.log('\nO backend configuration is ready. The Composio key is encrypted on disk.');
   if (createdSecrets) console.log('Your Composio key was encrypted into o-secrets.json. Keep your backend vault password safe.');
-  if (!getEnv('O_ACCESS_TOKEN')) {
+  if (generatedToken) {
     console.log('\nCOPY THIS O ACCESS TOKEN INTO O WEBLLM → SECURE VAULT. It is shown only now:');
     console.log('\n' + accessToken + '\n');
     console.log('The token is stored in .env. Do not share it.');
