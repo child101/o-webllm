@@ -57,7 +57,20 @@ if exist ".env" attrib +h ".env" >nul 2>&1
 echo.
 echo Starting O backend...
 start "O WebLLM Backend" /D "%~dp0" node server.js
-timeout /t 3 /nobreak >nul
+echo.
+echo Enter your backend vault password in the O WebLLM Backend window.
+echo Waiting for the backend to unlock...
+for /L %%I in (1,1,90) do (
+  curl --silent --output nul "http://127.0.0.1:3000"
+  if not errorlevel 1 goto BACKEND_READY
+  timeout /t 1 /nobreak >nul
+)
+echo.
+echo O did not start. Check the O WebLLM Backend window for an error.
+pause
+exit /b 1
+
+:BACKEND_READY
 start "" "http://127.0.0.1:3000"
 echo O is opening in your browser.
 echo Leave the O WebLLM Backend window open while using O.
