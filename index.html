@@ -153,7 +153,7 @@ $('saveBackend').onclick=()=>{data.backend=$('apiBase').value.trim().replace(/\/
 async function checkBackend(){try{const r=await api('/api/health');setBackendStatus(r.composioConfigured?'ready · Composio configured':'server online · add Composio API key',!!r.composioConfigured);toast('Backend is reachable.')}catch(e){setBackendStatus(e.message);}}
 $('clearChat').onclick=()=>{if(confirm('Clear the visible conversation?')){data.messages=[];save();renderChat()}};$('newChat').onclick=()=>{data.messages=[];save();renderChat();showView('chat');toast('New conversation started. Memories are kept.')};
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>showView(b.dataset.view));document.querySelectorAll('[data-prompt]').forEach(b=>b.onclick=()=>{$('prompt').value=b.dataset.prompt;send()});
-$('apiBase').value=data.backend||'';
+$('apiBase').value=data.backend||'';$('backendToken').value=sessionStorage.getItem('o-backend-token')||'';
 renderChat();renderTasks();renderMemory();renderActivity();renderApprovals();if(data.backend)checkBackend();
 </script>
 </body>
