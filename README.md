@@ -12,7 +12,7 @@ O runs its WebLLM chat in your browser and uses a small local Node.js backend fo
 6. Copy the one-time **O access token** printed by setup. In O, open **Secure vault**, enter that token, create a separate browser-vault password, and save it.
 7. The O page opens at http://127.0.0.1:3000. Keep the **O WebLLM Backend** window open while using O. Each backend start asks for your backend vault password to decrypt the Composio key into server memory.
 
-The Composio API key is not placed in the HTML, CodePen, or browser storage. The encrypted key file and the backend access token are local files ignored by Git.
+The Composio API key is not placed in the HTML, CodePen, or browser storage. The encrypted key file and the SHA-256 hash of the backend access token are local files ignored by Git. The raw access token is shown once and encrypted in the browser vault.
 
 ## Remove O from this computer
 
