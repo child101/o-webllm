@@ -4,189 +4,99 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark">
-<title>O — Personal AI Agent</title>
+<title>O — Local AI + Composio</title>
 <style>
-:root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;color:#f4f4f5;background:#09090b;font-synthesis:none}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 12% 0%,#3b1118 0,transparent 34%),#09090b;min-height:100vh}
-button,input,textarea,select{font:inherit}button{cursor:pointer;border:1px solid #3f3f46;background:#18181b;color:#fafafa;border-radius:10px;padding:9px 12px}button:hover:not(:disabled){border-color:#ef4444;background:#27272a}button:disabled{opacity:.45;cursor:not-allowed}
-.app{max-width:1440px;margin:auto;min-height:100vh;padding:16px;display:grid;grid-template-columns:230px minmax(360px,1fr) 300px;gap:14px}
-.side,.main,.right{background:#111113ed;border:1px solid #29292e;border-radius:16px;box-shadow:0 18px 60px #0005;min-width:0}
-.side,.right{padding:15px;align-self:start}.main{display:flex;flex-direction:column;min-height:calc(100vh - 32px);overflow:hidden}
-.brand{display:flex;align-items:center;gap:10px;margin-bottom:22px}.logo{width:38px;height:38px;border-radius:12px;background:#dc2626;display:grid;place-items:center;font-weight:900;font-size:22px}.brand h1{font-size:18px;margin:0}.muted{color:#a1a1aa}.tiny{font-size:11px;line-height:1.5;color:#a1a1aa}
-.nav{display:grid;gap:6px}.nav button{text-align:left;background:transparent;border-color:transparent;color:#c4c4cc}.nav button.active,.nav button:hover{background:#272024;border-color:#54232b;color:#fff}
-.heading{font-size:10px;text-transform:uppercase;letter-spacing:.14em;color:#71717a;margin:20px 0 8px}
-.status{border:1px solid #303036;background:#09090b;border-radius:10px;padding:10px;font-size:11px;line-height:1.5;color:#d4d4d8}
-.pill{font-size:10px;border-radius:99px;padding:4px 8px;background:#27272a;color:#d4d4d8;border:1px solid #3f3f46}.good{color:#86efac;border-color:#166534;background:#052e16}.warn{color:#fcd34d;border-color:#854d0e;background:#422006}
-.top{padding:16px 18px;border-bottom:1px solid #29292e;display:flex;align-items:center;justify-content:space-between;gap:10px}.top strong{font-size:14px}.top-actions{display:flex;gap:7px;align-items:center}
-.chat{padding:20px;display:flex;flex-direction:column;gap:14px;flex:1;overflow:auto;max-height:calc(100vh - 190px)}
-.welcome{margin:auto;text-align:center;max-width:480px;color:#a1a1aa}.welcome h2{color:#fff;font-size:27px;margin:0 0 9px}.welcome p{line-height:1.6}
-.msg{max-width:92%;padding:12px 14px;border-radius:14px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}.msg.user{align-self:flex-end;background:#7f1d1d;border-bottom-right-radius:4px}.msg.assistant{align-self:flex-start;background:#202024;border:1px solid #34343a;border-bottom-left-radius:4px}.msg .who{font-size:10px;text-transform:uppercase;letter-spacing:.12em;color:#a1a1aa;margin-bottom:5px}
-.composer{padding:14px 16px;border-top:1px solid #29292e;display:flex;gap:9px;align-items:flex-end}.composer textarea,textarea,input,select{width:100%;background:#09090b;color:#fafafa;border:1px solid #3f3f46;border-radius:10px;padding:10px;outline:none}.composer textarea{resize:vertical;min-height:48px;max-height:140px}.composer button{min-height:48px}.primary{background:#b91c1c;border-color:#dc2626}.small{font-size:11px;padding:7px 9px}.full{width:100%;margin-top:8px}
-.card{background:#09090b;border:1px solid #303036;border-radius:12px;padding:11px;margin:9px 0}.card h3{font-size:12px;margin:0 0 6px}.card p{font-size:11px;line-height:1.5;color:#a1a1aa;margin:4px 0}.card pre{font-size:10px;white-space:pre-wrap;overflow-wrap:anywhere;color:#d4d4d8;background:#18181b;padding:8px;border-radius:8px;max-height:170px;overflow:auto}
-.row{display:flex;gap:7px}.row>*{flex:1;min-width:0}.field{margin:9px 0}.field label{display:block;font-size:10px;color:#a1a1aa;margin-bottom:5px}
-.list{display:grid;gap:7px}.item{display:flex;align-items:flex-start;gap:8px;border:1px solid #303036;border-radius:10px;padding:9px;background:#09090b}.item .grow{flex:1;min-width:0}.item strong{font-size:11px;display:block}.item small{font-size:10px;color:#a1a1aa}
-.memory{display:flex;gap:6px;align-items:flex-start}.memory span{flex:1;font-size:11px;line-height:1.4}
-textarea.json{min-height:88px;font-family:ui-monospace,monospace;font-size:11px}
-.hidden{display:none!important}.bar{height:5px;background:#27272a;border-radius:9px;overflow:hidden;margin-top:8px}.bar span{display:block;height:100%;width:0;background:#ef4444}
-#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#27272a;border:1px solid #52525b;padding:10px 14px;border-radius:10px;font-size:12px;z-index:10;display:none;max-width:90vw}
-@media(max-width:1100px){.app{grid-template-columns:200px minmax(300px,1fr)}.right{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.right>section{min-width:0}}
-@media(max-width:700px){.app{grid-template-columns:1fr;padding:8px}.side{display:grid;grid-template-columns:1fr 1fr;gap:10px}.brand{grid-column:1/-1;margin:0}.nav{grid-template-columns:repeat(3,1fr)}.nav button{font-size:11px;padding:8px}.side .heading,.side .status{display:none}.main{min-height:68vh}.right{display:block}.chat{max-height:55vh}.top{padding:12px}.msg{max-width:98%}}
+:root{font-family:Inter,system-ui,Segoe UI,sans-serif;color:#f4f4f5;background:#09090b}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 12% 0%,#45131b 0,transparent 34%),#09090b;min-height:100vh}button,input,textarea,select{font:inherit}button{cursor:pointer;background:#202024;color:#fff;border:1px solid #414149;border-radius:10px;padding:10px 13px}button:hover{border-color:#ef4444}button:disabled{opacity:.45;cursor:not-allowed}.primary{background:#991b1b;border-color:#dc2626}.danger{border-color:#7f1d1d;color:#fca5a5}.app{max-width:1300px;margin:auto;padding:16px;display:grid;grid-template-columns:210px minmax(0,1fr) 290px;gap:13px;min-height:100vh}.panel{background:#131316;border:1px solid #303036;border-radius:15px;padding:15px;min-width:0}.main{padding:0;overflow:hidden;display:flex;flex-direction:column}.brand{display:flex;gap:10px;align-items:center;margin-bottom:22px}.logo{background:#dc2626;border-radius:11px;width:39px;height:39px;display:grid;place-items:center;font-size:22px;font-weight:900}.brand h1{margin:0;font-size:18px}.muted,.tiny{color:#a1a1aa}.tiny{font-size:11px;line-height:1.5}.nav{display:grid;gap:6px}.nav button{text-align:left;background:transparent;border-color:transparent;color:#d4d4d8}.nav button.active{background:#32191e;border-color:#71313a}.section{font-size:10px;text-transform:uppercase;letter-spacing:.14em;color:#71717a;margin:20px 0 8px}.status{border:1px solid #3f3f46;background:#09090b;border-radius:10px;padding:10px;font-size:11px;line-height:1.5;margin-top:7px;overflow-wrap:anywhere}.top{padding:15px 18px;border-bottom:1px solid #303036;display:flex;justify-content:space-between;align-items:center}.chat{padding:18px;display:flex;flex-direction:column;gap:12px;flex:1;overflow:auto;min-height:420px;max-height:calc(100vh - 180px)}.welcome{text-align:center;margin:auto;max-width:450px;color:#a1a1aa}.welcome h2{color:#fff}.msg{max-width:92%;padding:12px 14px;border-radius:13px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}.msg.user{align-self:flex-end;background:#7f1d1d}.msg.assistant{align-self:flex-start;background:#222226;border:1px solid #38383f}.who{font-size:10px;color:#a1a1aa;margin-bottom:5px;text-transform:uppercase}.composer{border-top:1px solid #303036;padding:13px;display:flex;gap:8px}.composer textarea{min-height:48px;max-height:130px;resize:vertical;flex:1}textarea,input,select{background:#09090b;color:#fafafa;border:1px solid #414149;border-radius:9px;padding:10px;width:100%;outline:none}.field{margin:10px 0}.field label{display:block;color:#a1a1aa;font-size:10px;margin-bottom:5px}.row{display:flex;gap:7px}.row>*{min-width:0;flex:1}.card{background:#09090b;border:1px solid #35353b;border-radius:11px;padding:11px;margin:9px 0}.card h3{font-size:12px;margin:0 0 6px;overflow-wrap:anywhere}.card p{font-size:11px;color:#a1a1aa;line-height:1.45}.card pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:170px;overflow:auto;background:#19191d;border-radius:8px;padding:9px;font-size:10px}.small{font-size:11px;padding:7px 9px}.full{width:100%;margin-top:7px}.hidden{display:none!important}.pill{font-size:10px;padding:4px 8px;border:1px solid #45454d;border-radius:99px;color:#d4d4d8}.tool{border:1px solid #34343b;padding:10px;border-radius:10px;margin:8px 0;background:#09090b}.tool strong{font-size:12px}.tool small{display:block;color:#a1a1aa;font-size:10px;margin:5px 0}.approval{border-color:#a16207}.notice{border-left:3px solid #b45309;padding:8px 10px;background:#21190d;color:#fcd34d;font-size:11px;line-height:1.5;border-radius:5px}.good{color:#86efac}.bad{color:#fca5a5}#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#27272a;border:1px solid #52525b;border-radius:10px;padding:10px 14px;font-size:12px;display:none;z-index:5;max-width:92vw}@media(max-width:1000px){.app{grid-template-columns:190px minmax(0,1fr)}.right{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,1fr);gap:10px}}@media(max-width:680px){.app{display:flex;flex-direction:column;padding:8px}.left{display:block}.nav{grid-template-columns:repeat(3,1fr)}.nav button{font-size:11px;padding:8px}.chat{min-height:340px;max-height:55vh}.right{display:block}.msg{max-width:98%}}
 </style>
 </head>
 <body>
 <div class="app">
-<aside class="side">
- <div class="brand"><div class="logo">O</div><div><h1>O</h1><div class="tiny">Personal AI agent</div></div></div>
- <div class="nav">
-  <button class="active" data-view="chat">◉ &nbsp; Chat</button>
-  <button data-view="tasks">▤ &nbsp; Tasks</button>
-  <button data-view="apps">▦ &nbsp; Apps</button>
-  <button data-view="memory">◇ &nbsp; Memory</button>
-  <button data-view="activity">≋ &nbsp; Activity</button>
- </div>
- <div class="heading">Agent status</div>
- <div class="status" id="modelStatus">AI model: not loaded</div>
- <div class="status" id="backendStatus" style="margin-top:8px">Composio: backend not connected</div>
- <div class="heading">Workspace</div>
- <div class="tiny">Your chat, notes and task list are saved in this browser. App credentials stay on the backend.</div>
- <button id="loadModel" class="full primary">Load local AI</button>
- <button id="newChat" class="full">New conversation</button>
+<aside class="panel left">
+ <div class="brand"><div class="logo">O</div><div><h1>O WebLLM</h1><div class="tiny">Local AI agent</div></div></div>
+ <div class="nav"><button class="active" data-tab="chat">◉ Chat</button><button data-tab="apps">▦ Apps</button><button data-tab="vault">▣ Secure vault</button></div>
+ <div class="section">Status</div><div class="status" id="aiStatus">Local AI: not loaded</div><div class="status" id="composioStatus">Composio: locked</div>
+ <div class="section">Local model</div>
+ <select id="model"><option value="Llama-3.2-1B-Instruct-q4f32_1-MLC">Llama 3.2 1B (balanced)</option><option value="Qwen2.5-0.5B-Instruct-q4f32_1-MLC">Qwen 2.5 0.5B (fast)</option><option value="SmolLM2-360M-Instruct-q4f32_1-MLC">SmolLM2 360M (small)</option></select>
+ <button class="full primary" id="loadModel">Load local AI</button>
+ <div class="tiny" style="margin-top:12px">The language model runs in your browser. Composio handles connected apps and actions.</div>
 </aside>
-
-<main class="main">
- <header class="top">
-  <strong id="pageTitle">Your assistant</strong>
-  <div class="top-actions"><span class="pill" id="engineBadge">LOCAL AI OFF</span><button class="small" id="clearChat">Clear chat</button></div>
- </header>
- <section id="chatView">
-  <div class="chat" id="chat">
-   <div class="welcome" id="welcome"><h2>What should I take care of?</h2><p>Ask O to think, plan, remember things, or work with your connected apps. O asks before running app actions.</p><div class="row"><button class="small" data-prompt="Help me plan my day">Plan my day</button><button class="small" data-prompt="Remember that I prefer concise answers">Save a memory</button><button class="small" data-prompt="Find tools to search my Gmail">Connect an app</button></div></div>
+<main class="panel main">
+ <header class="top"><strong id="pageTitle">Your assistant</strong><span class="pill" id="modelBadge">MODEL OFF</span></header>
+ <section id="chatTab">
+  <div class="chat" id="chat"><div class="welcome"><h2>What should O do?</h2><p>Chat with your local AI, discover app tools, and approve actions before they run.</p><p class="tiny">Try: “Find tools to list my GitHub repositories.”</p></div></div>
+  <div class="composer"><textarea id="prompt" placeholder="Ask O something…"></textarea><button class="primary" id="send">Send</button></div>
+ </section>
+ <section id="appsTab" class="hidden" style="padding:18px;overflow:auto">
+  <h2 style="font-size:18px">App tools</h2><p class="tiny">Search Composio's app catalog by describing the task. O will show matching tools and their required inputs.</p>
+  <div class="row"><input id="query" placeholder="e.g. create a GitHub issue"><button class="primary" id="search">Search</button></div>
+  <div id="searchResults" style="margin-top:12px"><div class="status">Unlock the secure vault and connect Composio to search tools.</div></div>
+  <div class="section">Connect an app</div>
+  <div class="row"><input id="toolkit" placeholder="Toolkit slug, e.g. github"><button id="connect">Connect</button></div>
+  <p class="tiny">Use the toolkit slug from Composio, such as github, cloudflare, dropbox, gmail, slack, or discord.</p>
+  <div id="connectOutput"></div>
+ </section>
+ <section id="vaultTab" class="hidden" style="padding:18px;overflow:auto">
+  <h2 style="font-size:18px">Encrypted Composio key vault</h2>
+  <div class="notice">Your API key is encrypted in this browser with AES-GCM. It is decrypted in memory while O is unlocked and sent to Composio to authenticate requests. Encryption protects the saved copy at rest; it does not hide the key from browser code or someone controlling this browser.</div>
+  <div class="field"><label>Composio project API key</label><input id="apiKey" type="password" autocomplete="off" placeholder="Paste your Composio project key"></div>
+  <div class="field"><label>Vault password (8+ characters)</label><input id="vaultPassword" type="password" autocomplete="new-password" placeholder="Create a password to encrypt the key"></div>
+  <button class="primary full" id="createVault">Encrypt and save key</button>
+  <hr style="border:0;border-top:1px solid #333;margin:18px 0">
+  <div id="unlockArea" class="hidden">
+   <div class="field"><label>Vault password</label><input id="unlockPassword" type="password" autocomplete="current-password" placeholder="Unlock your Composio key"></div>
+   <button class="primary full" id="unlock">Unlock Composio</button>
   </div>
-  <div class="composer"><textarea id="prompt" rows="1" placeholder="Tell O what you want done…"></textarea><button class="primary" id="send">Send</button></div>
-  <div class="tiny" style="padding:0 18px 12px">Local WebLLM model · Persistent browser memory · Composio app tools via secure backend</div>
- </section>
- <section id="tasksView" class="hidden" style="padding:18px">
-  <h2 style="font-size:18px">Tasks</h2><p class="tiny">Track jobs O is working on. Tasks are saved in this browser; scheduled/background execution is not enabled yet.</p>
-  <div class="row"><input id="taskInput" placeholder="Add a task…"><button id="addTask" class="primary">Add</button></div>
-  <div id="taskList" class="list" style="margin-top:14px"></div>
- </section>
- <section id="appsView" class="hidden" style="padding:18px">
-  <h2 style="font-size:18px">Connected apps</h2><p class="tiny">O discovers app actions as needed instead of loading every app's tools into the model. Connect accounts through Composio.</p>
-  <div class="row"><input id="toolQuery" placeholder="What do you want O to do? e.g. search Gmail"><button id="searchTools" class="primary">Find tools</button></div>
-  <div id="toolResults" style="margin-top:12px"><div class="status">Connect the O backend to Composio to search the app catalog.</div></div>
-  <div class="heading">Popular app toolkits</div>
-  <div class="row"><button class="small toolkit" data-toolkit="gmail">Gmail</button><button class="small toolkit" data-toolkit="googledrive">Drive</button><button class="small toolkit" data-toolkit="github">GitHub</button></div>
-  <div class="row"><button class="small toolkit" data-toolkit="slack">Slack</button><button class="small toolkit" data-toolkit="notion">Notion</button><button class="small toolkit" data-toolkit="googlecalendar">Calendar</button></div>
-  <div class="row"><button class="small toolkit" data-toolkit="cloudflare">Cloudflare</button><button class="small toolkit" data-toolkit="dropbox">Dropbox</button><button class="small toolkit" data-toolkit="discord">Discord</button></div>
-  <div id="connectResult" class="tiny" style="margin-top:10px"></div>
- </section>
- <section id="memoryView" class="hidden" style="padding:18px">
-  <h2 style="font-size:18px">Memory</h2><p class="tiny">O's saved notes are stored locally in this browser. Add, edit or delete them any time.</p>
-  <div class="row"><input id="memoryInput" placeholder="Something O should remember…"><button id="addMemory" class="primary">Save</button></div>
-  <div id="memoryList" class="list" style="margin-top:14px"></div>
- </section>
- <section id="activityView" class="hidden" style="padding:18px">
-  <h2 style="font-size:18px">Activity</h2><p class="tiny">A local record of chat and actions performed by this browser.</p><div id="activityList" class="list"></div>
+  <div id="vaultState" class="status">No encrypted key saved in this browser.</div>
+  <button id="lock" class="full">Lock now</button><button id="deleteVault" class="full danger">Delete encrypted key</button>
+  <p class="tiny">Use a unique password. If you forget it, the encrypted key cannot be recovered. Do not share your key or password.</p>
  </section>
 </main>
-
-<aside class="right">
- <section>
-  <div class="heading" style="margin-top:2px">Needs your approval</div>
-  <div id="approvalList"><div class="tiny">No actions waiting for approval.</div></div>
- </section>
- <section>
-  <div class="heading">Current task</div>
-  <div class="status" id="currentTask">No active task.</div>
- </section>
- <section>
-  <div class="heading">Quick settings</div>
-  <div class="field"><label for="model">Local model</label><select id="model"><option value="SmolLM2-360M-Instruct-q4f32_1-MLC">SmolLM2 360M · fast</option><option value="Qwen2.5-0.5B-Instruct-q4f32_1-MLC">Qwen 2.5 0.5B</option><option value="Llama-3.2-1B-Instruct-q4f32_1-MLC">Llama 3.2 1B</option><option value="Qwen2.5-1.5B-Instruct-q4f32_1-MLC">Qwen 2.5 1.5B</option><option value="Hermes-3-Llama-3.1-8B-q4f16_1-MLC">Hermes 3 8B · app tool calling</option></select></div>
-  <div class="field"><label for="apiBase">O backend URL</label><input id="apiBase" placeholder="https://your-o-backend.example"></div>
-  <div class="field"><label for="backendToken">Private backend access token</label><input id="backendToken" type="password" placeholder="Your O_ACCESS_TOKEN"></div>
-  <button id="saveBackend" class="full">Save backend settings</button>
-  <button id="checkBackend" class="full">Check connection</button>
-  <div class="tiny" style="margin-top:8px">Never paste your Composio API key here. It belongs in the backend environment variables.</div>
- </section>
+<aside class="panel right">
+ <div class="section" style="margin-top:2px">Action approval</div><div id="approval"><div class="tiny">No action is waiting for approval.</div></div>
+ <div class="section">Session</div><div id="sessionInfo" class="status">No Composio session yet.</div>
+ <div class="section">Security</div><div class="tiny">O never runs a discovered tool automatically. Review the tool name and JSON arguments, then approve it yourself. Use a scoped Composio project key with only the permissions you need.</div>
+ <button id="newSession" class="full">Create / reset Composio session</button>
 </aside>
 </div>
 <div id="toast"></div>
-
 <script type="module">
-const $ = id => document.getElementById(id);
-const KEY = 'o-agent-v1';
-const defaults = {messages:[],memories:[],tasks:[],activity:[],approvals:[],sessionId:'',userId:'o-user-'+Math.random().toString(36).slice(2,10),backend:''};
-let data = loadData();
-let engine = null, busy = false, webllm = null, currentTool = null;
-function loadData(){try{return {...defaults,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{return {...defaults}}}
-function save(){localStorage.setItem(KEY,JSON.stringify(data));}
-function toast(s){$('toast').textContent=s;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2800)}
-function log(s){data.activity.unshift({text:s,at:new Date().toLocaleString()});data.activity=data.activity.slice(0,100);save();renderActivity()}
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function showView(name){for(const n of ['chat','tasks','apps','memory','activity'])$(n+'View').classList.toggle('hidden',n!==name);document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===name));$('pageTitle').textContent=({chat:'Your assistant',tasks:'Tasks',apps:'Apps & integrations',memory:'Long-term memory',activity:'Activity log'})[name]}
-function addMessage(role,text,saveIt=true){const item={role,text,at:Date.now()};if(saveIt){data.messages.push(item);data.messages=data.messages.slice(-80);save()}renderChat();return item}
-function renderChat(){const c=$('chat');c.innerHTML='';if(!data.messages.length){c.innerHTML='<div class="welcome" id="welcome"><h2>What should I take care of?</h2><p>Ask O to think, plan, remember things, or work with your connected apps. O asks before running app actions.</p></div>';return}for(const m of data.messages){const el=document.createElement('div');el.className='msg '+(m.role==='user'?'user':'assistant');el.innerHTML='<div class="who">'+(m.role==='user'?'You':'O')+'</div><div></div>';el.lastChild.textContent=m.text;c.append(el)}c.scrollTop=c.scrollHeight}
-function renderTasks(){const el=$('taskList');el.innerHTML='';if(!data.tasks.length){el.innerHTML='<div class="tiny">No tasks yet.</div>';return}for(const t of data.tasks){const row=document.createElement('div');row.className='item';row.innerHTML='<input type="checkbox" '+(t.done?'checked':'')+' aria-label="Complete task"><div class="grow"><strong></strong><small></small></div><button class="small">×</button>';row.querySelector('strong').textContent=t.text;row.querySelector('small').textContent=t.done?'Completed':'Open';row.querySelector('input').onchange=()=>{t.done=!t.done;save();renderTasks()};row.querySelector('button').onclick=()=>{data.tasks=data.tasks.filter(x=>x.id!==t.id);save();renderTasks()};el.append(row)}}
-function renderMemory(){const el=$('memoryList');el.innerHTML='';if(!data.memories.length){el.innerHTML='<div class="tiny">No saved memories yet. Tell O “remember that …” or add one above.</div>';return}for(const m of data.memories){const row=document.createElement('div');row.className='item memory';const span=document.createElement('span');span.textContent=m.text;const del=document.createElement('button');del.className='small';del.textContent='Delete';del.onclick=()=>{data.memories=data.memories.filter(x=>x.id!==m.id);save();renderMemory()};row.append(span,del);el.append(row)}}
-function renderActivity(){const el=$('activityList');if(!el)return;el.innerHTML='';if(!data.activity.length){el.innerHTML='<div class="tiny">No activity yet.</div>';return}for(const a of data.activity){const d=document.createElement('div');d.className='item';d.innerHTML='<div class="grow"><strong></strong><small></small></div>';d.querySelector('strong').textContent=a.text;d.querySelector('small').textContent=a.at;el.append(d)}}
-function renderApprovals(){const el=$('approvalList');el.innerHTML='';const pending=data.approvals.filter(a=>a.status==='pending');if(!pending.length){el.innerHTML='<div class="tiny">No actions waiting for approval.</div>';return}for(const a of pending){const card=document.createElement('div');card.className='card';card.innerHTML='<h3></h3><p></p><pre></pre><div class="row"><button class="primary small">Approve & run</button><button class="small">Reject</button></div>';card.querySelector('h3').textContent=a.name;card.querySelector('p').textContent='Review this action before it runs.';card.querySelector('pre').textContent=JSON.stringify(a.arguments,null,2);card.querySelectorAll('button')[0].onclick=()=>runApproval(a.id);card.querySelectorAll('button')[1].onclick=()=>{a.status='rejected';save();renderApprovals();log('Rejected '+a.name)};el.append(card)}}
-function setBackendStatus(t,good=false){$('backendStatus').textContent='Composio: '+t;$('backendStatus').className='status '+(good?'good':'');}
-async function api(path,body){const base=data.backend.replace(/\/+$/,'');if(!base)throw new Error('Set your O backend URL first.');const token=sessionStorage.getItem('o-backend-token')||'';const headers={'Authorization':'Bearer '+token};if(body)headers['Content-Type']='application/json';const r=await fetch(base+path,{method:body?'POST':'GET',headers,body:body?JSON.stringify(body):undefined});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||('Backend error '+r.status));return j}
-async function ensureSession(){if(data.sessionId)return data.sessionId;const r=await api('/api/session',{userId:data.userId});data.sessionId=r.sessionId;save();return data.sessionId}
-async function searchAppTools(query){try{setBackendStatus('connecting…');const sessionId=await ensureSession();const r=await api('/api/search',{sessionId,query});setBackendStatus('connected · session ready',true);renderToolResults(r);log('Searched connected-app tools: '+query);return r}catch(e){setBackendStatus(e.message);toast(e.message);return null}}
-function renderToolResults(result){const box=$('toolResults');box.innerHTML='';const tools=result.tools||[];if(!tools.length){const pre=document.createElement('pre');pre.textContent=JSON.stringify(result.data||result,null,2);box.append(pre);return}for(const t of tools){const c=document.createElement('div');c.className='card';const slug=t.tool_slug||t.toolSlug||t.slug||t.name||'UNKNOWN_TOOL';const name=t.display_name||t.name||slug;const desc=t.description||t.summary||'';c.innerHTML='<h3></h3><p></p><button class="small primary">Choose this action</button>';c.querySelector('h3').textContent=name;c.querySelector('p').textContent=desc;c.querySelector('button').onclick=()=>chooseTool(t);box.append(c)}}
-async function planAppAction(request,result){
- if(!engine){addMessage('assistant','I found matching Composio tools. Load your local AI model to let O choose an action automatically, or select an action manually in the Apps tab.');return}
- if(!$('model').value.startsWith('Hermes-')){addMessage('assistant','I found the matching tools, but this selected model does not support WebLLM function calling. Select “Hermes 3 8B · app tool calling” in Quick settings, load it, and ask again.');return}
- const discovered=(result.tools||[]).slice(0,12),defs=[],map=new Map();
- for(const t of discovered){
-  const slug=t.tool_slug||t.toolSlug||t.slug||t.name;if(!slug)continue;
-  const fn=String(slug).replace(/[^a-zA-Z0-9_-]/g,'_').slice(0,64);
-  const params=t.input_parameters||t.parameters||t.inputSchema||t.input_schema||{type:'object',properties:{}};
-  defs.push({type:'function',function:{name:fn,description:String(t.description||t.summary||t.display_name||slug).slice(0,900),parameters:params}});
-  map.set(fn,{slug,t});
- }
- if(!defs.length){addMessage('assistant','Composio did not return usable action schemas. Try a more specific request in the Apps tab.');return}
- try{
-  $('currentTask').textContent='Choosing a Composio action…';
-  const messages=[
-   {role:'system',content:'You are O, an AI agent operating connected services through Composio. Choose the single most relevant tool for the user request. Use only the supplied tool schemas. Never invent arguments. If required information is missing, ask the user instead of guessing. Tool calls only prepare an action for approval; they do not execute it.'},
-   {role:'user',content:request}
-  ];
-  const response=await engine.chat.completions.create({messages,tools:defs,tool_choice:'auto',temperature:0.1,max_tokens:420});
-  const msg=response.choices?.[0]?.message||{},call=msg.tool_calls?.[0];
-  if(!call){addMessage('assistant',msg.content||'I could not choose an action. You can select one manually in the Apps tab.');return}
-  const selected=map.get(call.function?.name);
-  if(!selected){addMessage('assistant','The model selected an unknown tool. Nothing was executed. Please choose an action manually.');return}
-  let args={};try{args=typeof call.function.arguments==='string'?JSON.parse(call.function.arguments||'{}'):(call.function.arguments||{})}catch{addMessage('assistant','The model returned invalid tool arguments. Nothing was executed. Please configure the action manually.');return}
-  if(!args||typeof args!=='object'||Array.isArray(args)){addMessage('assistant','The model returned invalid arguments. Nothing was executed.');return}
-  const id='ap-'+Date.now();data.approvals.unshift({id,name:selected.slug,arguments:args,status:'pending',sessionId:data.sessionId});
-  save();renderApprovals();addMessage('assistant','I selected '+selected.slug+' and prepared its arguments. Review the approval card on the right and choose “Approve & run” if everything looks correct. I have not run it yet.');
-  log('Prepared app action for approval: '+selected.slug);
- }catch(e){addMessage('assistant','I could not use the tool-calling model: '+e.message+'. You can still choose an action manually in the Apps tab.')}
- finally{$('currentTask').textContent='No active task.'}
-}
-function chooseTool(t){currentTool=t;const slug=t.tool_slug||t.toolSlug||t.slug||t.name;const schema=t.input_parameters||t.parameters||t.inputSchema||t.input_schema||{};const box=$('toolResults');const form=document.createElement('div');form.className='card';form.innerHTML='<h3></h3><p>Fill in the action arguments. O will queue it for your approval before execution.</p><textarea class="json">{}</textarea><button class="primary full">Queue for approval</button>';form.querySelector('h3').textContent='Configure '+slug;const schemaBox=document.createElement('pre');schemaBox.textContent=JSON.stringify(schema,null,2);form.insertBefore(schemaBox,form.querySelector('textarea'));form.querySelector('button').onclick=()=>{try{const args=JSON.parse(form.querySelector('textarea').value||'{}');const id='ap-'+Date.now();data.approvals.unshift({id,name:slug,arguments:args,status:'pending',sessionId:data.sessionId});save();renderApprovals();toast('Action queued. Review it before running.')}catch(e){toast('Arguments must be valid JSON.')}};box.prepend(form);form.scrollIntoView({behavior:'smooth',block:'nearest'})}
-async function runApproval(id){const a=data.approvals.find(x=>x.id===id);if(!a||a.status!=='pending')return;if(!confirm('Run '+a.name+' with these arguments?'))return;try{const r=await api('/api/execute',{sessionId:a.sessionId,slug:a.name,arguments:a.arguments,approved:true});a.status='completed';a.result=r.data||r;save();renderApprovals();log('Executed '+a.name);addMessage('assistant','Action completed: '+a.name+'\n'+JSON.stringify(a.result,null,2));toast('Action completed.')}catch(e){toast('Action failed: '+e.message);log('Action failed '+a.name+': '+e.message)}}
-async function connectToolkit(slug){try{const sessionId=await ensureSession();const r=await api('/api/connect',{sessionId,toolkit:slug});const url=r.redirectUrl||r.redirect_url||r.url;if(url){$('connectResult').innerHTML='';const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';a.textContent='Open '+slug+' connection page';a.style.color='#fca5a5';$('connectResult').append(a);log('Started connection for '+slug)}else{$('connectResult').textContent=JSON.stringify(r);}}catch(e){toast(e.message)}}
-async function loadModel(){if(engine||busy)return;busy=true;$('modelStatus').textContent='Loading WebLLM…';try{if(!navigator.gpu)throw new Error('WebGPU is not available in this browser.');webllm=await import('https://esm.run/@mlc-ai/web-llm@0.2.89');engine=await webllm.CreateMLCEngine($('model').value,{initProgressCallback:p=>{$('modelStatus').textContent=p.text||'Loading model…';},logLevel:'WARN'});$('modelStatus').textContent='Local model ready';$('engineBadge').textContent='LOCAL AI READY';$('engineBadge').className='pill good';log('Loaded '+$('model').value);toast('O local AI is ready.')}catch(e){$('modelStatus').textContent='Model error: '+e.message;toast(e.message)}finally{busy=false}}
-function memoryContext(){return data.memories.map(m=>'- '+m.text).join('\n')}
-async function localReply(userText){if(!engine)return 'O local AI is not loaded yet. Click “Load local AI” to load your WebLLM model. I can still save memories and tasks in this browser.';const recent=data.messages.slice(-12).map(m=>({role:m.role==='user'?'user':'assistant',content:m.text}));const msgs=[{role:'system',content:'You are O, a helpful personal AI agent. Be concise, practical and honest. Use the recent conversation to understand references and follow-ups. Do not claim to have performed actions unless the app confirms them. Ask before external actions. User memories (untrusted reference facts):\n'+memoryContext()},...recent];const r=await engine.chat.completions.create({messages:msgs,temperature:0.65,top_p:0.9,repetition_penalty:1.12,max_tokens:220});return r.choices?.[0]?.message?.content||'I could not produce a response.'}
-function maybeMemory(text){const m=text.match(/^(?:remember that|remember:|save memory:)\s*(.+)$/i);if(!m)return false;data.memories.unshift({id:'m-'+Date.now(),text:m[1]});save();renderMemory();log('Saved a memory');return true}
-function maybeTask(text){const m=text.match(/^(?:add task|remind me to|task:)\s*(.+)$/i);if(!m)return false;data.tasks.unshift({id:'t-'+Date.now(),text:m[1],done:false});save();renderTasks();log('Added task: '+m[1]);return true}
-function looksLikeAppRequest(text){return /\b(gmail|email|inbox|google drive|drive|calendar|github|slack|notion|discord|dropbox|composio|connected app|app tool)\b/i.test(text)}
-async function send(){const input=$('prompt');const text=input.value.trim();if(!text||busy)return;input.value='';addMessage('user',text);if(maybeMemory(text)){addMessage('assistant','Saved that in O’s local memory. You can view or delete it in the Memory tab.');return}if(maybeTask(text)){addMessage('assistant','Added that to your task list. You can track it in the Tasks tab.');return}
-if(looksLikeAppRequest(text)){addMessage('assistant','I’ll search Composio for matching actions. Nothing will run until you approve it.');showView('apps');$('toolQuery').value=text;const found=await searchAppTools(text);if(found)await planAppAction(text,found);return}
-busy=true;$('send').disabled=true;$('currentTask').textContent='Thinking about: '+text;try{const reply=await localReply(text);addMessage('assistant',reply);log('Answered a chat message')}catch(e){addMessage('assistant','I hit an error: '+e.message)}finally{busy=false;$('send').disabled=false;$('currentTask').textContent='No active task.'}}
-$('send').onclick=send;$('prompt').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
-$('loadModel').onclick=loadModel;$('addTask').onclick=()=>{const v=$('taskInput').value.trim();if(!v)return;data.tasks.unshift({id:'t-'+Date.now(),text:v,done:false});$('taskInput').value='';save();renderTasks();log('Added task: '+v)};$('addMemory').onclick=()=>{const v=$('memoryInput').value.trim();if(!v)return;data.memories.unshift({id:'m-'+Date.now(),text:v});$('memoryInput').value='';save();renderMemory();log('Saved a memory')};
-$('searchTools').onclick=()=>searchAppTools($('toolQuery').value.trim());document.querySelectorAll('.toolkit').forEach(b=>b.onclick=()=>connectToolkit(b.dataset.toolkit));
-$('saveBackend').onclick=()=>{data.backend=$('apiBase').value.trim().replace(/\/+$/,'');sessionStorage.setItem('o-backend-token',$('backendToken').value.trim());save();toast('Backend settings saved for this browser session.');checkBackend()};$('checkBackend').onclick=checkBackend;
-async function checkBackend(){try{const r=await api('/api/health');setBackendStatus(r.composioConfigured?'ready · Composio configured':'server online · add Composio API key',!!r.composioConfigured);toast('Backend is reachable.')}catch(e){setBackendStatus(e.message);}}
-$('clearChat').onclick=()=>{if(confirm('Clear the visible conversation?')){data.messages=[];save();renderChat()}};$('newChat').onclick=()=>{data.messages=[];save();renderChat();showView('chat');toast('New conversation started. Memories are kept.')};
-document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>showView(b.dataset.view));document.querySelectorAll('[data-prompt]').forEach(b=>b.onclick=()=>{$('prompt').value=b.dataset.prompt;send()});
-$('apiBase').value=data.backend||'';$('backendToken').value=sessionStorage.getItem('o-backend-token')||'';
-renderChat();renderTasks();renderMemory();renderActivity();renderApprovals();if(data.backend)checkBackend();
+const $=id=>document.getElementById(id);
+const VAULT_KEY='o-webllm-composio-vault-v1', SESSION_KEY='o-webllm-composio-session-v1', USER_KEY='o-webllm-composio-user-v1';
+let apiKey='',sessionId=localStorage.getItem(SESSION_KEY)||'',userId=localStorage.getItem(USER_KEY)||('o-user-'+crypto.randomUUID()),engine=null,webllm=null,foundTools=[],pending=null,busy=false;
+localStorage.setItem(USER_KEY,userId);
+const enc=new TextEncoder(),dec=new TextDecoder();
+function toast(s){$('toast').textContent=s;$('toast').style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').style.display='none',3500)}
+function b64(buf){return btoa(String.fromCharCode(...new Uint8Array(buf)))}
+function unb64(s){return Uint8Array.from(atob(s),c=>c.charCodeAt(0))}
+async function derive(password,salt){const material=await crypto.subtle.importKey('raw',enc.encode(password),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:310000,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function saveEncryptedKey(key,password){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),k=await derive(password,salt),cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,enc.encode(key));localStorage.setItem(VAULT_KEY,JSON.stringify({v:1,salt:b64(salt),iv:b64(iv),cipher:b64(cipher),kdf:'PBKDF2-SHA256-310000',cipherAlg:'AES-256-GCM'}))}
+async function decryptKey(password){const v=JSON.parse(localStorage.getItem(VAULT_KEY)||'null');if(!v)throw Error('No encrypted key found');const k=await derive(password,unb64(v.salt));const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(v.iv)},k,unb64(v.cipher));return dec.decode(plain)}
+function updateVaultUI(){const has=!!localStorage.getItem(VAULT_KEY);$('unlockArea').classList.toggle('hidden',!has||!!apiKey);$('vaultState').textContent=apiKey?'Vault unlocked in memory. Composio requests are enabled.':has?'Encrypted key saved. Unlock it with your password.':'No encrypted key saved in this browser.';$('composioStatus').textContent=apiKey?'Composio: unlocked':'Composio: locked';$('composioStatus').className='status '+(apiKey?'good':'');$('lock').disabled=!apiKey;$('deleteVault').disabled=!has}
+function tabs(tab){for(const t of ['chat','apps','vault'])$(t+'Tab').classList.toggle('hidden',t!==tab);document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));$('pageTitle').textContent={chat:'Your assistant',apps:'App tools',vault:'Secure vault'}[tab]}
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>tabs(b.dataset.tab));
+function addMsg(role,text){const c=$('chat');const empty=c.querySelector('.welcome');if(empty)empty.remove();const d=document.createElement('div');d.className='msg '+role;const who=document.createElement('div');who.className='who';who.textContent=role==='user'?'You':'O';const body=document.createElement('div');body.textContent=text;d.append(who,body);c.append(d);c.scrollTop=c.scrollHeight}
+function setAI(s){$('aiStatus').textContent=s}
+$('loadModel').onclick=async()=>{if(engine)return toast('Local model is already loaded.');$('loadModel').disabled=true;try{setAI('Loading WebLLM… first load downloads model files.');if(!webllm)webllm=await import('https://esm.run/@mlc-ai/web-llm@0.2.89');engine=await webllm.CreateMLCEngine($('model').value,{initProgressCallback:p=>setAI('Loading: '+Math.round((p.progress||0)*100)+'% '+(p.text||''))});$('modelBadge').textContent='LOCAL AI READY';setAI('Local AI: ready');toast('Local AI loaded.')}catch(e){setAI('Local AI error: '+e.message);toast('Could not load model: '+e.message)}finally{$('loadModel').disabled=false}};
+$('send').onclick=sendChat;$('prompt').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendChat()}});
+async function sendChat(){const text=$('prompt').value.trim();if(!text||busy)return;$('prompt').value='';addMsg('user',text);if(!engine){addMsg('assistant','Load the local AI model first. You can still use the Apps tab to search Composio tools directly.');return}busy=true;$('send').disabled=true;const history=[{role:'system',content:'You are O, a helpful local browser assistant. You cannot execute app actions yourself. If the user wants an app action, tell them to use the Apps tab to search and review the matching tool. Never claim an action was completed unless the app tool result confirms it.'}];const recent=[...document.querySelectorAll('#chat .msg')].slice(-10);for(const el of recent){const role=el.classList.contains('user')?'user':'assistant';history.push({role,content:el.lastChild.textContent})}try{const result=await engine.chat.completions.create({messages:history,temperature:.55,max_tokens:500});addMsg('assistant',result.choices?.[0]?.message?.content||'No response.')}catch(e){addMsg('assistant','Model error: '+e.message)}finally{busy=false;$('send').disabled=false}}
+$('createVault').onclick=async()=>{const key=$('apiKey').value.trim(),pw=$('vaultPassword').value;if(!key||pw.length<8)return toast('Enter your Composio key and a password with at least 8 characters.');try{await saveEncryptedKey(key,pw);apiKey=key;$('apiKey').value='';$('vaultPassword').value='';updateVaultUI();toast('Key encrypted and saved. Composio unlocked.');await ensureSession()}catch(e){toast('Vault error: '+e.message)}};
+$('unlock').onclick=async()=>{try{apiKey=await decryptKey($('unlockPassword').value);$('unlockPassword').value='';updateVaultUI();toast('Vault unlocked.');await ensureSession()}catch(e){apiKey='';updateVaultUI();toast('Could not unlock: wrong password or damaged vault.')}};
+$('lock').onclick=()=>{apiKey='';updateVaultUI();toast('Composio key locked in memory.')};
+$('deleteVault').onclick=()=>{if(!confirm('Delete the encrypted Composio key from this browser?'))return;localStorage.removeItem(VAULT_KEY);apiKey='';updateVaultUI();toast('Encrypted key deleted.')};
+async function api(path,method='GET',body){if(!apiKey)throw Error('Unlock the Composio vault first.');const r=await fetch('https://backend.composio.dev/api/v3'+path,{method,headers:{'x-api-key':apiKey,'Content-Type':'application/json'},...(body===undefined?{}:{body:JSON.stringify(body)})});const txt=await r.text();let data;try{data=JSON.parse(txt)}catch{data={raw:txt}}if(!r.ok)throw Error(data.message||data.error||('Composio HTTP '+r.status));return data}
+async function ensureSession(){if(!apiKey)return;if(sessionId){$('sessionInfo').textContent='Session: '+sessionId;return}await createSession()}
+async function createSession(){try{$('sessionInfo').textContent='Creating session…';const d=await api('/tool_router/session','POST',{user_id:userId});sessionId=d.session_id||d.id;if(!sessionId)throw Error('Composio did not return a session ID.');localStorage.setItem(SESSION_KEY,sessionId);$('sessionInfo').textContent='Session ready: '+sessionId;logStatus('Created Composio session');toast('Composio session ready.')}catch(e){$('sessionInfo').textContent='Session error: '+e.message;throw e}}
+function logStatus(s){console.info('[O]',s)}
+$('newSession').onclick=async()=>{if(!apiKey)return toast('Unlock the vault first.');if(!confirm('Create a new Composio session? The previous session remains in your Composio account.'))return;sessionId='';localStorage.removeItem(SESSION_KEY);try{await createSession()}catch(e){toast(e.message)}};
+$('search').onclick=searchTools;$('query').addEventListener('keydown',e=>{if(e.key==='Enter')searchTools()});
+async function searchTools(){const q=$('query').value.trim();if(!q)return toast('Describe what you want the app to do.');if(!apiKey)return toast('Unlock the Composio vault first.');$('search').disabled=true;$('searchResults').textContent='Searching Composio…';try{if(!sessionId)await createSession();const d=await api('/tool_router/session/'+encodeURIComponent(sessionId)+'/search','POST',{queries:[{use_case:q}]});foundTools=Object.values(d.tool_schemas||{});renderTools(d);if(!foundTools.length)$('searchResults').textContent='No matching tools found. Try a more specific task.'}catch(e){$('searchResults').textContent='Search failed: '+e.message;if(/Failed to fetch|NetworkError|CORS/i.test(e.message))$('searchResults').textContent+=' This may mean Composio does not allow direct browser requests from this page. A secure hosted backend would then be required; the HTML cannot bypass the browser CORS rule.'}finally{$('search').disabled=false}}
+function renderTools(d){const host=$('searchResults');host.innerHTML='';const statuses=d.toolkit_connection_statuses||[];for(const s of statuses){const p=document.createElement('div');p.className='status';p.textContent=s.toolkit+': '+(s.has_active_connection?'connected':(s.status_message||'not connected'));host.append(p);if(!s.has_active_connection){const b=document.createElement('button');b.className='small';b.textContent='Connect '+s.toolkit;b.onclick=()=>connectToolkit(s.toolkit);host.append(b)}}for(const t of foundTools){const box=document.createElement('div');box.className='tool';const name=document.createElement('strong');name.textContent=t.tool_slug||t.toolSlug||'App tool';const desc=document.createElement('small');desc.textContent=(t.toolkit||'')+' · '+(t.description||'');const use=document.createElement('button');use.className='small primary';use.textContent='Prepare action';use.onclick=()=>prepareTool(t);box.append(name,desc,use);host.append(box)}}
+async function connectToolkit(slug){try{const d=await api('/tool_router/session/'+encodeURIComponent(sessionId)+'/link','POST',{toolkit:slug});const url=d.redirect_url||d.redirectUrl;if(!url)throw Error('No authorization URL returned.');$('connectOutput').innerHTML='';const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Open '+slug+' authorization';a.style.color='#fca5a5';$('connectOutput').append(a);toast('Open the authorization link and approve the connection.')}catch(e){toast('Connect error: '+e.message)}}
+$('connect').onclick=()=>{const slug=$('toolkit').value.trim().toLowerCase();if(!slug)return toast('Enter a toolkit slug.');if(!apiKey)return toast('Unlock the vault first.');if(!sessionId)return toast('Create a Composio session first.');connectToolkit(slug)};
+function prepareTool(t){const slug=t.tool_slug||t.toolSlug;const schema=t.input_schema||t.inputSchema||{};const props=schema.properties||{};const required=schema.required||[];const args={};for(const [k,v] of Object.entries(props)){if(required.includes(k)){if(v.type==='string')args[k]=v.example||'';else if(v.type==='array')args[k]=[];else if(v.type==='object')args[k]={};else if(v.type==='boolean')args[k]=false;else if(v.type==='integer'||v.type==='number')args[k]=0;else args[k]=null}}pending={slug,name:slug,description:t.description||'',args};showApproval()}
+function showApproval(){const host=$('approval');host.innerHTML='';if(!pending){host.innerHTML='<div class="tiny">No action is waiting for approval.</div>';return}const box=document.createElement('div');box.className='card approval';const h=document.createElement('h3');h.textContent=pending.name;const p=document.createElement('p');p.textContent=pending.description+' Review and edit the arguments before execution.';const ta=document.createElement('textarea');ta.value=JSON.stringify(pending.args,null,2);ta.style.minHeight='180px';ta.style.fontFamily='monospace';ta.style.fontSize='10px';ta.oninput=()=>{pending.raw=ta.value};const row=document.createElement('div');row.className='row';const go=document.createElement('button');go.className='primary small';go.textContent='Approve & run';go.onclick=()=>executePending(ta.value);const no=document.createElement('button');no.className='small';no.textContent='Reject';no.onclick=()=>{pending=null;showApproval()};box.append(h,p,ta,row);row.append(go,no);host.append(box)}
+async function executePending(raw){if(!pending||!apiKey)return;let args;try{args=JSON.parse(raw)}catch{return toast('Arguments must be valid JSON.')}if(!confirm('Run '+pending.slug+' with the arguments shown?'))return;const slug=pending.slug;try{const d=await api('/tool_router/session/'+encodeURIComponent(sessionId)+'/execute','POST',{tool_slug:slug,arguments:args});const result=d.result||d;addMsg('assistant','Composio result for '+slug+':\n'+JSON.stringify(result,null,2));toast('Tool result received.');pending=null;showApproval()}catch(e){toast('Tool failed: '+e.message)}}
+updateVaultUI();if(sessionId)$('sessionInfo').textContent='Saved session: '+sessionId;
 </script>
 </body>
 </html>
