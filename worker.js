@@ -71,7 +71,7 @@ export default {
     }
     if (!url.pathname.startsWith('/api/')) return json({ error: 'Not found.' }, 404);
     if (!env.O_ACCESS_TOKEN) return json({ error: 'Set O_ACCESS_TOKEN as a Worker secret.' }, 503);
-    const supplied = String(request.headers.get('Authorization') || '').replace(/^Bearer\\s+/i, '');
+    const supplied = String(request.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
     if (!safeEqual(supplied, env.O_ACCESS_TOKEN)) return json({ error: 'Backend access token is missing or incorrect.' }, 401);
 
     if (url.pathname === '/api/health' && request.method === 'GET') {
