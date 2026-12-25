@@ -11,9 +11,25 @@ const app = express();
 app.use(express.json({ limit: '1mb' }));
 
 const PORT = Number(process.env.PORT || 3000);
-const API_KEY = process.env.COMPOSIO_API_KEY;
 const ACCESS_TOKEN = process.env.O_ACCESS_TOKEN;
-const composio = API_KEY ? new Composio({ apiKey: API_KEY }) : null;
+async function unlockComposioKey() {
+  if (process.env.COMPOSIO_API_KEY) return process.env.COMPOSIO_API_KEY;
+  const secretPath = path.join(__dirname, 'o-secrets.json');
+  if (!fs.existsSync(secretPath)) throw new Error('Missing encrypted Composio key. Run START-O.bat to configure O.');
+  const record = JSON.parse(fs.readFileSync(secretPath, 'utf8'));
+  const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
+  try {
+    const password = await new Promise(resolve => rl.question('Unlock O backend vault password: ', resolve));
+    const key = crypto.pbkdf2Sync(password, Buffer.from(record.salt, 'base64'), 310000, 32, 'sha256');
+    const decipher = crypto.createDecipheriv('aes-256-gcm', key, Buffer.from(record.iv, 'base64'));
+    decipher.setAuthTag(Buffer.from(record.tag, 'base64'));
+    return Buffer.concat([decipher.update(Buffer.from(record.data, 'base64')), decipher.final()]).toString('utf8');
+  } finally {
+    rl.close();
+  }
+}
+const API_KEY = await unlockComposioKey();
+const composio = new Composio({ apiKey: API_KEY });
 
 function requireAccess(req, res, next) {
   if (!ACCESS_TOKEN) return res.status(503).json({ error: 'Set O_ACCESS_TOKEN in the backend environment first.' });
