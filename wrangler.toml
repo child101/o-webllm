@@ -1,0 +1,4 @@
+name = "o-webllm-agent"
+main = "worker.js"
+compatibility_date = "2026-12-25"
+compatibility_flags = ["nodejs_compat"]
