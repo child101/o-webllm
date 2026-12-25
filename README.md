@@ -15,13 +15,15 @@ No API key is needed. Model downloads are cached by WebLLM in browser storage.
 
 - Model selection and WebLLM model loading progress.
 - Streaming chat using WebLLM's chat-completions API.
+- Quick, Balanced, and Long generation limits; recent-turn context trimming keeps later prompts lighter.
+- WebLLM-reported decode tokens/second when available, with an estimate as fallback.
 - A benchmark that generates text with the loaded model.
 - Response time, output character count, and estimated tokens per second.
 - Basic WebGPU and device capability display.
 
 ## Performance measurements
 
-The displayed tokens/second figure is an estimate based on output word count, not an exact tokenizer count. Compare runs on the same device, browser, model, and similar thermal conditions. The first generation may include warm-up overhead.
+The displayed tokens/second figure uses WebLLM-reported completion/decode usage when available, with an approximate word-count estimate as fallback. Compare runs on the same device, browser, model, and similar thermal conditions. The first generation may include warm-up overhead. Quick mode limits output length; recent-turn trimming reduces prompt work in long chats.
 
 This initial version is a measurement baseline. It does **not** claim to make the underlying MLC runtime faster yet.
 
