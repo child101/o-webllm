@@ -86,11 +86,17 @@ app.post('/api/search', requireComposio, async (req, res) => {
     const session = await getSession(req.body?.sessionId);
     const query = String(req.body?.query || '').trim().slice(0, 1200);
     if (!query) return res.status(400).json({ error: 'Enter what you want O to do.' });
-    const result = await session.execute('COMPOSIO_SEARCH_TOOLS', {
-      queries: [{ use_case: query }]
-    });
-    const data = resultData(result);
-    res.json({ tools: findToolArray(data), data });
+    const data = await session.search({ query });
+    const tools = Object.values(data.toolSchemas || {}).map(tool => ({
+      tool_slug: tool.toolSlug,
+      name: tool.toolSlug,
+      toolkit: tool.toolkit,
+      description: tool.description || '',
+      input_parameters: tool.inputSchema || {},
+      output_schema: tool.outputSchema || {},
+      has_full_schema: tool.hasFullSchema !== false
+    }));
+    res.json({ tools, data });
   } catch (error) {
     res.status(500).json({ error: error.message || 'Tool search failed.' });
   }
