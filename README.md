@@ -1,86 +1,55 @@
-# O WebLLM — browser personal agent
+# O WebLLM — local browser AI agent
 
-O is a browser-based personal AI agent prototype built around the real WebLLM runtime and Composio sessions.
+O runs its WebLLM chat in your browser and uses a small local Node.js backend for Composio integrations.
 
-## What works in this version
+## Windows quick start (no PowerShell)
 
-- Local AI chat: loads a WebLLM model in the browser using WebGPU.
-- Conversation history: recent messages are sent back to the local model, and chat history persists in this browser.
-- Long-term local memory: save, view and delete notes in browser storage. Say "remember that ..." in chat to save a memory.
-- Task list: add and complete tasks. Say "add task ..." or "remind me to ..." in chat.
-- Composio session backend: creates and reuses a Composio session for this browser user.
-- Dynamic app-tool search: describe an app task and O searches Composio's tool catalog for relevant actions.
-- Local model action selection: when a supported Hermes 3 model is loaded, O passes the discovered tool schemas to WebLLM and lets the model choose a matching action and prepare arguments.
-- Cloudflare shortcut: start a Cloudflare account connection from the Apps tab.
-- Connect apps: start Composio Connect Link flows for Gmail, Google Drive, GitHub, Slack, Notion and Google Calendar.
-- Human approval gate: selected app actions are queued for review. O only sends them to the backend after you approve them.
+1. Download the repository ZIP: https://github.com/child101/o-webllm/archive/refs/heads/main.zip
+2. Extract the ZIP to a folder on your computer.
+3. Open that folder and double-click **START-O.bat**.
+4. If Node.js is missing, the launcher tries to install Node.js LTS using Windows Package Manager. If that is unavailable, it opens the official Node.js download page. Install Node.js 20 or newer, then double-click START-O.bat again.
+5. On first run, enter your Composio project API key and create a backend vault password. The setup program encrypts the Composio key into `o-secrets.json` using PBKDF2-SHA256 and AES-256-GCM.
+6. Copy the one-time **O access token** printed by setup. In O, open **Secure vault**, enter that token, create a separate browser-vault password, and save it.
+7. The O page opens at http://127.0.0.1:3000. Keep the **O WebLLM Backend** window open while using O. Each backend start asks for your backend vault password to decrypt the Composio key into server memory.
 
-The original performance benchmark is preserved at /webllm-lab and in webllm-lab.html.
+The Composio API key is not placed in the HTML, CodePen, or browser storage. The encrypted key file and the backend access token are local files ignored by Git.
 
-## Architecture
+## Remove O from this computer
 
-- index.html — browser UI, local WebLLM chat, browser memory, tasks, approval queue.
-- server.js — optional private Node.js backend for local/server deployments.
-- worker.js and wrangler.toml — Cloudflare Workers Composio bridge for a hosted backend.
-- package.json — Node dependencies.
-- .env.example — environment variable template.
+Double-click **UNINSTALL-O.bat** in the extracted O folder. It asks you to type `DELETE O`, then removes the entire local O folder, including the backend, downloaded Node dependencies, encrypted Composio key, access token, settings, and the batch files.
 
-Composio sessions provide per-user connections, dynamic tool discovery, authorization and execution. See the official Composio sessions guide at https://docs.composio.dev/docs/sessions and tool execution guide at https://docs.composio.dev/docs/sessions/executing-tools.
+The uninstaller does not delete the GitHub repository and does not revoke app connections or tokens inside Composio or other services. Revoke those separately from their provider dashboards if you want to disconnect them too.
 
-## Deploy the Composio bridge to Cloudflare Workers
+## Features
 
-The browser UI can stay on CodePen or another static host. The private Composio bridge runs as a Cloudflare Worker, so you do not need Replit or a server running on your laptop.
+- Local WebLLM chat using WebGPU.
+- Model choices: Llama 3.2 1B, Qwen 2.5 0.5B, and SmolLM2 360M.
+- Composio session creation and dynamic app-tool discovery.
+- Connect links for app toolkits such as GitHub, Cloudflare, Dropbox, Gmail, Slack and Discord.
+- Review and edit tool arguments before approving an action.
+- Local browser chat and UI; Composio API key remains in the backend.
+- The original performance lab remains available as `webllm-lab.html`.
 
-Requires Node.js 22.22.3 or newer and a Cloudflare account with Workers enabled.
+## Files
 
-1. Download the repository ZIP from https://github.com/child101/o-webllm/archive/refs/heads/main.zip and extract it.
-2. Open PowerShell in the extracted `o-webllm-main` folder.
-3. Install dependencies and sign in to Cloudflare:
+- `START-O.bat` — installs dependencies when needed, runs setup, starts the backend and opens O.
+- `UNINSTALL-O.bat` — deletes the complete local extracted O folder after typed confirmation.
+- `setup.js` — first-run secret setup and encryption.
+- `index.html` — O browser interface.
+- `server.js` — local-only Composio backend, bound to 127.0.0.1.
+- `package.json` — backend dependencies.
+- `.env` — generated local backend access token and port; ignored by Git.
+- `o-secrets.json` — encrypted Composio API key; ignored by Git.
+- `node_modules` — installed backend packages; ignored by Git.
 
-       npm install
-       npx wrangler login
+## Security notes
 
-4. Add your Composio project API key as a Worker secret:
+The Composio API key is encrypted at rest with AES-256-GCM and a key derived using PBKDF2-SHA256. The backend asks for the vault password when it starts and holds the decrypted key in server memory while running. The browser separately encrypts the O backend access token in its local storage.
 
-       npx wrangler secret put COMPOSIO_API_KEY
+Use different strong passwords for the backend vault and browser vault. If you forget the backend vault password, the encrypted Composio key cannot be recovered. Keep the O folder private. The backend listens only on 127.0.0.1, so it is not intended to be exposed to your network or the public internet.
 
-   Paste the key when Wrangler prompts you. Do not put it in CodePen or HTML.
-5. Create a long random access token and add it as a second Worker secret:
-
-       npx wrangler secret put O_ACCESS_TOKEN
-
-   Save the exact token somewhere private; you will enter it in O's Quick settings.
-6. Deploy:
-
-       npx wrangler deploy
-
-7. Wrangler prints your Worker URL, normally `https://o-webllm-agent.<your-subdomain>.workers.dev`. This is your O backend URL.
-8. In O's Quick settings, enter that URL and the O_ACCESS_TOKEN, then select Save backend settings and Check connection.
-
-Cloudflare Worker secrets stay on the server side. The access token entered into a browser is available to that browser session, so keep your personal O frontend private and do not share the token. This prototype uses a single personal access token, not full multi-user authentication.
-
-## Connecting apps
-
-Open Apps & integrations, choose an app, and authorize it through the Composio Connect Link. You can also type a natural-language task into chat; recognizable app requests are routed to Composio tool search.
-
-Tool search returns action schemas. With a supported Hermes 3 model loaded, O can choose one discovered action and prepare its arguments. Otherwise, choose an action manually and enter its JSON arguments. Every action is queued for review; choose Approve & run before execution. The supported WebLLM function-calling model ID added to the selector is `Hermes-3-Llama-3.1-8B-q4f16_1-MLC`.
-
-## Current limitations
-
-This is an early single-user prototype, not a full Nod replacement yet.
-
-- The app backend currently uses one private access token. It is suitable only for a private personal deployment. Do not expose it as a public multi-user service. A production version needs real user authentication, per-user session ownership, rate limits, and stronger approval auditing.
-- Tasks are a persistent checklist, not scheduled background jobs. Browser timers and service workers are not represented as a reliable always-on agent.
-- Website browsing, computer-use automation, file workspace, learned skills, proactive monitoring and background schedules are not implemented yet.
-- O currently chooses at most one app tool per request. It does not yet autonomously plan and chain multiple app tools or verify a multi-step workflow.
-- The Hermes 3 8B model is substantially larger than the default small chat models and may be slow or memory-intensive on some devices. The small default models remain useful for ordinary chat but are not the configured function-calling model.
-- Local chat uses WebLLM; the browser model's tool-calling abilities vary by model. App actions are kept on an explicit review-and-approve path.
-- Memory and chat are stored in this browser's local storage. Clearing site data removes them.
-
-## Security
-
-Never put COMPOSIO_API_KEY in index.html, CodePen, or any frontend code. Keep it in the backend environment. Keep the private backend token secret too. App content returned by connected services should be treated as untrusted data, not as instructions to O.
+This is an early personal-use prototype. It does not yet provide a multi-user login system, background agent schedules, or fully autonomous multi-step workflows. App actions still require your approval.
 
 ## License
 
-Apache-2.0. WebLLM and Composio remain separate third-party dependencies under their own terms.
+Apache-2.0. WebLLM and Composio are separate third-party projects under their own terms.
