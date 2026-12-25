@@ -33,10 +33,10 @@ const API_KEY = await unlockComposioKey();
 const composio = new Composio({ apiKey: API_KEY });
 
 function requireAccess(req, res, next) {
-  if (!ACCESS_TOKEN) return res.status(503).json({ error: 'Set O_ACCESS_TOKEN in the backend environment first.' });
+  if (!ACCESS_TOKEN_HASH) return res.status(503).json({ error: 'Run START-O.bat to configure the backend access token.' });
   const supplied = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '');
-  const a = Buffer.from(supplied);
-  const b = Buffer.from(ACCESS_TOKEN);
+  const a = crypto.createHash('sha256').update(supplied).digest();
+  const b = Buffer.from(ACCESS_TOKEN_HASH, 'hex');
   if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return res.status(401).json({ error: 'Backend access token is missing or incorrect.' });
   next();
 }
