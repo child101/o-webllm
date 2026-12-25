@@ -4,249 +4,156 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark">
-<title>O WebLLM</title>
+<title>O — Personal AI Agent</title>
 <style>
 :root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;color:#f4f4f5;background:#09090b;font-synthesis:none}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 15% 0%,#351014 0,transparent 36%),#09090b}
-button,input,select,textarea{font:inherit}button{cursor:pointer;border:1px solid #3f3f46;background:#18181b;color:#fafafa;border-radius:10px;padding:10px 14px}button:hover:not(:disabled){border-color:#ef4444;background:#27272a}button:disabled{opacity:.45;cursor:not-allowed}
-.shell{max-width:1180px;margin:auto;padding:22px;display:grid;grid-template-columns:300px minmax(0,1fr);gap:18px;min-height:100vh}
-.panel,.main{border:1px solid #27272a;background:#111113eF;border-radius:16px;box-shadow:0 18px 60px #0005}.panel{padding:18px;align-self:start}.main{display:flex;flex-direction:column;min-height:calc(100vh - 44px);overflow:hidden}
-.brand{display:flex;align-items:center;gap:10px;margin-bottom:20px}.mark{width:38px;height:38px;border-radius:12px;background:#dc2626;display:grid;place-items:center;font-weight:900;font-size:21px}.brand h1{font-size:19px;margin:0}.sub{font-size:12px;color:#a1a1aa;margin-top:3px}
-label{display:block;color:#a1a1aa;font-size:12px;margin:17px 0 7px}select,textarea,input{width:100%;background:#09090b;color:#fafafa;border:1px solid #3f3f46;border-radius:10px;padding:11px;outline:none}select:focus,textarea:focus{border-color:#ef4444}
-.full{width:100%;margin-top:10px}.primary{background:#b91c1c;border-color:#dc2626}.status{margin-top:14px;padding:12px;border:1px solid #27272a;border-radius:10px;color:#d4d4d8;font-size:12px;line-height:1.5}.bar{height:6px;background:#27272a;border-radius:9px;margin-top:9px;overflow:hidden}.bar span{display:block;height:100%;width:0;background:#ef4444;transition:width .2s}
-.metrics{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.metric{background:#09090b;border:1px solid #27272a;border-radius:10px;padding:10px}.metric b{display:block;font-size:18px;font-variant-numeric:tabular-nums}.metric small{color:#a1a1aa;font-size:10px}
-.section{font-size:11px;color:#71717a;text-transform:uppercase;letter-spacing:.12em;margin-top:22px}
-.top{padding:18px 22px;border-bottom:1px solid #27272a;display:flex;justify-content:space-between;align-items:center;gap:12px}.top strong{font-size:14px}.pill{font-size:11px;color:#fca5a5;background:#450a0a;border:1px solid #7f1d1d;border-radius:99px;padding:5px 9px}
-.chat{padding:22px;display:flex;flex-direction:column;gap:16px;flex:1;overflow:auto;max-height:calc(100vh - 220px)}.welcome{margin:auto;text-align:center;max-width:440px;color:#a1a1aa}.welcome h2{color:#fafafa;font-size:25px;margin-bottom:8px}.bubble{max-width:88%;padding:13px 15px;border-radius:14px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}.user{align-self:flex-end;background:#7f1d1d;color:#fff;border-bottom-right-radius:4px}.assistant{align-self:flex-start;background:#202024;border:1px solid #303036;border-bottom-left-radius:4px}.bubble .who{font-size:10px;color:#a1a1aa;margin-bottom:5px;text-transform:uppercase;letter-spacing:.1em}
-.composer{padding:16px 18px;border-top:1px solid #27272a;display:flex;gap:10px;align-items:flex-end}.composer textarea{resize:vertical;min-height:48px;max-height:160px}.composer button{min-height:48px}.hint{padding:0 20px 14px;color:#71717a;font-size:11px}
-.row{display:flex;gap:8px}.row>*{flex:1}.tiny{font-size:11px;color:#a1a1aa;line-height:1.5}.danger{color:#fca5a5}.hide{display:none!important}
-@media(max-width:800px){.shell{grid-template-columns:1fr;padding:12px}.main{min-height:70vh}.panel{order:0}.main{order:1}.chat{max-height:55vh}.metrics{grid-template-columns:repeat(4,1fr)}}
-@media(max-width:520px){.metrics{grid-template-columns:1fr 1fr}.top{align-items:flex-start;flex-direction:column}.bubble{max-width:96%}}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 12% 0%,#3b1118 0,transparent 34%),#09090b;min-height:100vh}
+button,input,textarea,select{font:inherit}button{cursor:pointer;border:1px solid #3f3f46;background:#18181b;color:#fafafa;border-radius:10px;padding:9px 12px}button:hover:not(:disabled){border-color:#ef4444;background:#27272a}button:disabled{opacity:.45;cursor:not-allowed}
+.app{max-width:1440px;margin:auto;min-height:100vh;padding:16px;display:grid;grid-template-columns:230px minmax(360px,1fr) 300px;gap:14px}
+.side,.main,.right{background:#111113ed;border:1px solid #29292e;border-radius:16px;box-shadow:0 18px 60px #0005;min-width:0}
+.side,.right{padding:15px;align-self:start}.main{display:flex;flex-direction:column;min-height:calc(100vh - 32px);overflow:hidden}
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:22px}.logo{width:38px;height:38px;border-radius:12px;background:#dc2626;display:grid;place-items:center;font-weight:900;font-size:22px}.brand h1{font-size:18px;margin:0}.muted{color:#a1a1aa}.tiny{font-size:11px;line-height:1.5;color:#a1a1aa}
+.nav{display:grid;gap:6px}.nav button{text-align:left;background:transparent;border-color:transparent;color:#c4c4cc}.nav button.active,.nav button:hover{background:#272024;border-color:#54232b;color:#fff}
+.heading{font-size:10px;text-transform:uppercase;letter-spacing:.14em;color:#71717a;margin:20px 0 8px}
+.status{border:1px solid #303036;background:#09090b;border-radius:10px;padding:10px;font-size:11px;line-height:1.5;color:#d4d4d8}
+.pill{font-size:10px;border-radius:99px;padding:4px 8px;background:#27272a;color:#d4d4d8;border:1px solid #3f3f46}.good{color:#86efac;border-color:#166534;background:#052e16}.warn{color:#fcd34d;border-color:#854d0e;background:#422006}
+.top{padding:16px 18px;border-bottom:1px solid #29292e;display:flex;align-items:center;justify-content:space-between;gap:10px}.top strong{font-size:14px}.top-actions{display:flex;gap:7px;align-items:center}
+.chat{padding:20px;display:flex;flex-direction:column;gap:14px;flex:1;overflow:auto;max-height:calc(100vh - 190px)}
+.welcome{margin:auto;text-align:center;max-width:480px;color:#a1a1aa}.welcome h2{color:#fff;font-size:27px;margin:0 0 9px}.welcome p{line-height:1.6}
+.msg{max-width:92%;padding:12px 14px;border-radius:14px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}.msg.user{align-self:flex-end;background:#7f1d1d;border-bottom-right-radius:4px}.msg.assistant{align-self:flex-start;background:#202024;border:1px solid #34343a;border-bottom-left-radius:4px}.msg .who{font-size:10px;text-transform:uppercase;letter-spacing:.12em;color:#a1a1aa;margin-bottom:5px}
+.composer{padding:14px 16px;border-top:1px solid #29292e;display:flex;gap:9px;align-items:flex-end}.composer textarea,textarea,input,select{width:100%;background:#09090b;color:#fafafa;border:1px solid #3f3f46;border-radius:10px;padding:10px;outline:none}.composer textarea{resize:vertical;min-height:48px;max-height:140px}.composer button{min-height:48px}.primary{background:#b91c1c;border-color:#dc2626}.small{font-size:11px;padding:7px 9px}.full{width:100%;margin-top:8px}
+.card{background:#09090b;border:1px solid #303036;border-radius:12px;padding:11px;margin:9px 0}.card h3{font-size:12px;margin:0 0 6px}.card p{font-size:11px;line-height:1.5;color:#a1a1aa;margin:4px 0}.card pre{font-size:10px;white-space:pre-wrap;overflow-wrap:anywhere;color:#d4d4d8;background:#18181b;padding:8px;border-radius:8px;max-height:170px;overflow:auto}
+.row{display:flex;gap:7px}.row>*{flex:1;min-width:0}.field{margin:9px 0}.field label{display:block;font-size:10px;color:#a1a1aa;margin-bottom:5px}
+.list{display:grid;gap:7px}.item{display:flex;align-items:flex-start;gap:8px;border:1px solid #303036;border-radius:10px;padding:9px;background:#09090b}.item .grow{flex:1;min-width:0}.item strong{font-size:11px;display:block}.item small{font-size:10px;color:#a1a1aa}
+.memory{display:flex;gap:6px;align-items:flex-start}.memory span{flex:1;font-size:11px;line-height:1.4}
+textarea.json{min-height:88px;font-family:ui-monospace,monospace;font-size:11px}
+.hidden{display:none!important}.bar{height:5px;background:#27272a;border-radius:9px;overflow:hidden;margin-top:8px}.bar span{display:block;height:100%;width:0;background:#ef4444}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#27272a;border:1px solid #52525b;padding:10px 14px;border-radius:10px;font-size:12px;z-index:10;display:none;max-width:90vw}
+@media(max-width:1100px){.app{grid-template-columns:200px minmax(300px,1fr)}.right{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.right>section{min-width:0}}
+@media(max-width:700px){.app{grid-template-columns:1fr;padding:8px}.side{display:grid;grid-template-columns:1fr 1fr;gap:10px}.brand{grid-column:1/-1;margin:0}.nav{grid-template-columns:repeat(3,1fr)}.nav button{font-size:11px;padding:8px}.side .heading,.side .status{display:none}.main{min-height:68vh}.right{display:block}.chat{max-height:55vh}.top{padding:12px}.msg{max-width:98%}}
 </style>
 </head>
 <body>
-<div class="shell">
-<aside class="panel">
- <div class="brand"><div class="mark">O</div><div><h1>O WebLLM</h1><div class="sub">Browser AI performance lab</div></div></div>
- <div class="section">Engine setup</div>
- <label for="model">WebLLM model</label>
- <select id="model">
-  <option value="Llama-3.2-1B-Instruct-q4f32_1-MLC">Llama 3.2 1B · Q4</option>
-  <option value="Qwen2.5-0.5B-Instruct-q4f32_1-MLC">Qwen 2.5 0.5B · Q4</option>
-  <option value="Qwen2.5-1.5B-Instruct-q4f32_1-MLC">Qwen 2.5 1.5B · Q4</option>
-  <option value="SmolLM2-360M-Instruct-q4f32_1-MLC" selected>SmolLM2 360M · Q4</option>
- </select>
- <label for="speedMode">Generation speed</label>
- <select id="speedMode"><option value="96" selected>Quick · 96 tokens</option><option value="192">Balanced · 192 tokens</option><option value="384">Long · 384 tokens</option></select>
- <button id="load" class="primary full">Load model</button>
- <button id="unload" class="full" disabled>Unload model</button>
- <div class="status"><div id="statusText">Not loaded. Choose a model and press Load model.</div><div class="bar"><span id="progress"></span></div></div>
- <div class="section">Live performance</div>
- <div class="metrics">
-  <div class="metric"><b id="tok">—</b><small>TOKENS / SEC</small></div>
-  <div class="metric"><b id="time">—</b><small>LAST RESPONSE</small></div>
-  <div class="metric"><b id="chars">0</b><small>OUTPUT CHARS</small></div>
-  <div class="metric"><b id="runs">0</b><small>MEASURED RUNS</small></div>
+<div class="app">
+<aside class="side">
+ <div class="brand"><div class="logo">O</div><div><h1>O</h1><div class="tiny">Personal AI agent</div></div></div>
+ <div class="nav">
+  <button class="active" data-view="chat">◉ &nbsp; Chat</button>
+  <button data-view="tasks">▤ &nbsp; Tasks</button>
+  <button data-view="apps">▦ &nbsp; Apps</button>
+  <button data-view="memory">◇ &nbsp; Memory</button>
+  <button data-view="activity">≋ &nbsp; Activity</button>
  </div>
- <div class="section">Benchmark</div>
- <p class="tiny">Runs a real generation with the loaded model. Uses WebLLM decode-speed telemetry when available.</p>
- <button id="benchmark" class="full" disabled>Run benchmark</button>
- <button id="reset" class="full">Reset measurements</button>
- <div class="section">Device</div>
- <div class="status tiny" id="device">Checking browser capabilities…</div>
- <p class="tiny">Model files are downloaded and cached by WebLLM in your browser. The first load can take a while. WebGPU is required.</p>
+ <div class="heading">Agent status</div>
+ <div class="status" id="modelStatus">AI model: not loaded</div>
+ <div class="status" id="backendStatus" style="margin-top:8px">Composio: backend not connected</div>
+ <div class="heading">Workspace</div>
+ <div class="tiny">Your chat, notes and task list are saved in this browser. App credentials stay on the backend.</div>
+ <button id="loadModel" class="full primary">Load local AI</button>
+ <button id="newChat" class="full">New conversation</button>
 </aside>
+
 <main class="main">
- <header class="top"><strong>Local AI Chat</strong><span class="pill" id="engineState">ENGINE OFFLINE</span></header>
- <section class="chat" id="chat" aria-live="polite">
-  <div class="welcome" id="welcome"><h2>Run AI in your browser.</h2><p>Load a model to start chatting. O WebLLM measures generation speed using the actual WebLLM runtime.</p></div>
+ <header class="top">
+  <strong id="pageTitle">Your assistant</strong>
+  <div class="top-actions"><span class="pill" id="engineBadge">LOCAL AI OFF</span><button class="small" id="clearChat">Clear chat</button></div>
+ </header>
+ <section id="chatView">
+  <div class="chat" id="chat">
+   <div class="welcome" id="welcome"><h2>What should I take care of?</h2><p>Ask O to think, plan, remember things, or work with your connected apps. O asks before running app actions.</p><div class="row"><button class="small" data-prompt="Help me plan my day">Plan my day</button><button class="small" data-prompt="Remember that I prefer concise answers">Save a memory</button><button class="small" data-prompt="Find tools to search my Gmail">Connect an app</button></div></div>
+  </div>
+  <div class="composer"><textarea id="prompt" rows="1" placeholder="Tell O what you want done…"></textarea><button class="primary" id="send">Send</button></div>
+  <div class="tiny" style="padding:0 18px 12px">Local WebLLM model · Persistent browser memory · Composio app tools via secure backend</div>
  </section>
- <div class="composer"><textarea id="prompt" placeholder="Load a model, then ask something…" rows="1" disabled></textarea><button id="send" class="primary" disabled>Send</button></div>
- <div class="hint">Runs locally in this browser after model download. No API key required. Performance depends on your device, browser, model, and thermal state.</div>
+ <section id="tasksView" class="hidden" style="padding:18px">
+  <h2 style="font-size:18px">Tasks</h2><p class="tiny">Track jobs O is working on. Tasks are saved in this browser; scheduled/background execution is not enabled yet.</p>
+  <div class="row"><input id="taskInput" placeholder="Add a task…"><button id="addTask" class="primary">Add</button></div>
+  <div id="taskList" class="list" style="margin-top:14px"></div>
+ </section>
+ <section id="appsView" class="hidden" style="padding:18px">
+  <h2 style="font-size:18px">Connected apps</h2><p class="tiny">O discovers app actions as needed instead of loading every app's tools into the model. Connect accounts through Composio.</p>
+  <div class="row"><input id="toolQuery" placeholder="What do you want O to do? e.g. search Gmail"><button id="searchTools" class="primary">Find tools</button></div>
+  <div id="toolResults" style="margin-top:12px"><div class="status">Connect the O backend to Composio to search the app catalog.</div></div>
+  <div class="heading">Popular app toolkits</div>
+  <div class="row"><button class="small toolkit" data-toolkit="gmail">Gmail</button><button class="small toolkit" data-toolkit="google_drive">Drive</button><button class="small toolkit" data-toolkit="github">GitHub</button></div>
+  <div class="row"><button class="small toolkit" data-toolkit="slack">Slack</button><button class="small toolkit" data-toolkit="notion">Notion</button><button class="small toolkit" data-toolkit="google_calendar">Calendar</button></div>
+  <div id="connectResult" class="tiny" style="margin-top:10px"></div>
+ </section>
+ <section id="memoryView" class="hidden" style="padding:18px">
+  <h2 style="font-size:18px">Memory</h2><p class="tiny">O's saved notes are stored locally in this browser. Add, edit or delete them any time.</p>
+  <div class="row"><input id="memoryInput" placeholder="Something O should remember…"><button id="addMemory" class="primary">Save</button></div>
+  <div id="memoryList" class="list" style="margin-top:14px"></div>
+ </section>
+ <section id="activityView" class="hidden" style="padding:18px">
+  <h2 style="font-size:18px">Activity</h2><p class="tiny">A local record of chat and actions performed by this browser.</p><div id="activityList" class="list"></div>
+ </section>
 </main>
+
+<aside class="right">
+ <section>
+  <div class="heading" style="margin-top:2px">Needs your approval</div>
+  <div id="approvalList"><div class="tiny">No actions waiting for approval.</div></div>
+ </section>
+ <section>
+  <div class="heading">Current task</div>
+  <div class="status" id="currentTask">No active task.</div>
+ </section>
+ <section>
+  <div class="heading">Quick settings</div>
+  <div class="field"><label for="model">Local model</label><select id="model"><option value="SmolLM2-360M-Instruct-q4f32_1-MLC">SmolLM2 360M · fast</option><option value="Qwen2.5-0.5B-Instruct-q4f32_1-MLC">Qwen 2.5 0.5B</option><option value="Llama-3.2-1B-Instruct-q4f32_1-MLC">Llama 3.2 1B</option><option value="Qwen2.5-1.5B-Instruct-q4f32_1-MLC">Qwen 2.5 1.5B</option></select></div>
+  <div class="field"><label for="apiBase">O backend URL</label><input id="apiBase" placeholder="https://your-o-backend.example"></div>
+  <button id="saveBackend" class="full">Save backend URL</button>
+  <button id="checkBackend" class="full">Check connection</button>
+  <div class="tiny" style="margin-top:8px">Never paste your Composio API key here. It belongs in the backend environment variables.</div>
+ </section>
+</aside>
 </div>
+<div id="toast"></div>
+
 <script type="module">
-
-
 const $ = id => document.getElementById(id);
-let engine = null;
-let busy = false;
-let history = [];
-let runCount = 0;
-let lastRate = null;
-let lastDuration = null;
-
-function status(message, percent) {
-  $("statusText").textContent = message;
-  if (typeof percent === "number") $("progress").style.width = Math.max(0,Math.min(100,percent)) + "%";
-}
-function setReady(ready) {
-  $("load").disabled = ready || busy;
-  $("unload").disabled = !ready || busy;
-  $("benchmark").disabled = !ready || busy;
-  $("send").disabled = !ready || busy;
-  $("prompt").disabled = !ready || busy;
-  $("engineState").textContent = ready ? "ENGINE READY" : "ENGINE OFFLINE";
-  $("engineState").style.color = ready ? "#86efac" : "#fca5a5";
-}
-function addBubble(role, content) {
-  $("welcome").classList.add("hide");
-  const node = document.createElement("div");
-  node.className = "bubble " + (role === "user" ? "user" : "assistant");
-  const who = document.createElement("div");
-  who.className = "who";
-  who.textContent = role === "user" ? "You" : "O WebLLM";
-  const body = document.createElement("div");
-  body.textContent = content;
-  node.append(who,body);
-  $("chat").append(node);
-  $("chat").scrollTop = $("chat").scrollHeight;
-  return body;
-}
-function estimateTokens(text) {
-  return Math.max(1, Math.round(text.trim().split(/\s+/).filter(Boolean).length * 1.3));
-}
-function updateMetrics(text, elapsed, usage) {
-  const tokens = usage?.completion_tokens || estimateTokens(text);
-  const decodeRate = usage?.extra?.decode_tokens_per_s;
-  lastRate = typeof decodeRate === "number" ? decodeRate : tokens / Math.max(elapsed,0.001);
-  lastDuration = elapsed;
-  runCount++;
-  $("tok").textContent = lastRate.toFixed(1);
-  $("time").textContent = elapsed.toFixed(2) + "s";
-  $("chars").textContent = text.length.toLocaleString();
-  $("runs").textContent = runCount;
-}
-async function loadModel() {
-  if (busy || engine) return;
-  busy = true;
-  setReady(false);
-  $("load").disabled = true;
-  status("Loading WebLLM library… (the page stays interactive)",0);
-  try {
-    if (!navigator.gpu) throw new Error("WebGPU is unavailable in this browser. Try a current version of Chrome or Edge with WebGPU enabled.");
-    // Load the large WebLLM package only after the user requests a model.
-    const webllm = await import("https://esm.run/@mlc-ai/web-llm@0.2.89");
-    const model = $("model").value;
-    status("Preparing WebGPU and loading model…",0);
-    engine = await webllm.CreateMLCEngine(model,{
-      initProgressCallback: report => {
-        const p = report && typeof report.progress === "number" ? report.progress * 100 : 0;
-        status(report?.text || "Loading model…",p);
-      },
-      logLevel: "WARN"
-    });
-    history = [];
-    status("Model loaded and ready.",100);
-    setReady(true);
-  } catch (error) {
-    engine = null;
-    status("Load failed: " + (error?.message || String(error)),0);
-    $("engineState").textContent = "LOAD FAILED";
-  } finally {
-    busy = false;
-    if (!engine) $("load").disabled = false;
-    setReady(!!engine);
-  }
-}
-async function unloadModel() {
-  if (!engine || busy) return;
-  busy = true;
-  setReady(false);
-  status("Unloading model…",0);
-  try {
-    await engine.unload();
-    engine = null;
-    history = [];
-    status("Model unloaded.",0);
-  } catch(error) {
-    status("Unload error: " + (error?.message || String(error)),0);
-  } finally {
-    busy = false;
-    setReady(!!engine);
-  }
-}
-async function generate(messages, target) {
-  if (!engine || busy) return;
-  busy = true;
-  setReady(true);
-  $("send").disabled = true;
-  $("benchmark").disabled = true;
-  const started = performance.now();
-  let output = "";
-  let finalUsage = null;
-  try {
-    const stream = await engine.chat.completions.create({
-      messages,
-      temperature: 0.7,
-      top_p: 0.9,
-      repetition_penalty: 1.12,
-      frequency_penalty: 0.25,
-      presence_penalty: 0.1,
-      max_tokens: Number($("speedMode").value),
-      stream: true,
-      stream_options: { include_usage: true }
-    });
-    for await (const chunk of stream) {
-      const part = chunk.choices?.[0]?.delta?.content;
-      if (part) {
-        output += part;
-        target.textContent = output;
-        $("chat").scrollTop = $("chat").scrollHeight;
-      }
-      if (chunk.usage) finalUsage = chunk.usage;
-    }
-    const elapsed = (performance.now() - started) / 1000;
-    updateMetrics(output,elapsed,finalUsage);
-    return output;
-  } catch(error) {
-    target.textContent = "Generation error: " + (error?.message || String(error));
-    return null;
-  } finally {
-    busy = false;
-    setReady(!!engine);
-  }
-}
-async function sendMessage() {
-  const text = $("prompt").value.trim();
-  if (!text || !engine || busy) return;
-  $("prompt").value = "";
-  addBubble("user",text);
-  // Keep only recent turns so long conversations do not make every prompt slower.
-  const recentHistory = history.slice(-8);
-  const messages = [
-    {role:"system",content:"You are O, a helpful, clear, friendly AI assistant. Answer the user directly. Keep simple greetings very short. Do not repeat greetings, phrases, or sentences. Avoid loops and repetition. For normal questions, give a concise but useful answer. If you do not know something, say so."},
-    ...recentHistory,
-    {role:"user",content:text}
-  ];
-  const target = addBubble("assistant","Thinking…");
-  const answer = await generate(messages,target);
-  if (answer !== null) history = [...recentHistory,{role:"user",content:text},{role:"assistant",content:answer}];
-}
-async function benchmark() {
-  if (!engine || busy) return;
-  const target = addBubble("assistant","Running benchmark generation…");
-  const result = await generate([
-    {role:"system",content:"Answer clearly and concisely."},
-    {role:"user",content:"Explain in a few sentences how a browser can run a language model locally using WebGPU."}
-  ],target);
-  if (result !== null) status("Benchmark finished. Estimated rate: " + lastRate.toFixed(1) + " tokens/sec.",100);
-}
-$("load").addEventListener("click",loadModel);
-$("unload").addEventListener("click",unloadModel);
-$("send").addEventListener("click",sendMessage);
-$("benchmark").addEventListener("click",benchmark);
-$("prompt").addEventListener("keydown",event=>{
-  if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); sendMessage(); }
-});
-$("reset").addEventListener("click",()=>{
-  runCount=0;lastRate=null;lastDuration=null;
-  $("tok").textContent="—";$("time").textContent="—";$("chars").textContent="0";$("runs").textContent="0";
-  status(engine ? "Measurements reset. Ready." : "Not loaded. Choose a model and press Load model.",engine?100:0);
-});
-const gpu = !!navigator.gpu;
-const memory = navigator.deviceMemory ? navigator.deviceMemory + " GB reported RAM" : "RAM estimate unavailable";
-$("device").textContent = (gpu ? "WebGPU available" : "WebGPU unavailable") + " · " + memory + " · " + navigator.hardwareConcurrency + " logical CPU threads";
+const KEY = 'o-agent-v1';
+const defaults = {messages:[],memories:[],tasks:[],activity:[],approvals:[],sessionId:'',userId:'o-user-'+Math.random().toString(36).slice(2,10),backend:''};
+let data = loadData();
+let engine = null, busy = false, webllm = null, currentTool = null;
+function loadData(){try{return {...defaults,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{return {...defaults}}}
+function save(){localStorage.setItem(KEY,JSON.stringify(data));}
+function toast(s){$('toast').textContent=s;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2800)}
+function log(s){data.activity.unshift({text:s,at:new Date().toLocaleString()});data.activity=data.activity.slice(0,100);save();renderActivity()}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function showView(name){for(const n of ['chat','tasks','apps','memory','activity'])$(n+'View').classList.toggle('hidden',n!==name);document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===name));$('pageTitle').textContent=({chat:'Your assistant',tasks:'Tasks',apps:'Apps & integrations',memory:'Long-term memory',activity:'Activity log'})[name]}
+function addMessage(role,text,saveIt=true){const item={role,text,at:Date.now()};if(saveIt){data.messages.push(item);data.messages=data.messages.slice(-80);save()}renderChat();return item}
+function renderChat(){const c=$('chat');c.innerHTML='';if(!data.messages.length){c.innerHTML='<div class="welcome" id="welcome"><h2>What should I take care of?</h2><p>Ask O to think, plan, remember things, or work with your connected apps. O asks before running app actions.</p></div>';return}for(const m of data.messages){const el=document.createElement('div');el.className='msg '+(m.role==='user'?'user':'assistant');el.innerHTML='<div class="who">'+(m.role==='user'?'You':'O')+'</div><div></div>';el.lastChild.textContent=m.text;c.append(el)}c.scrollTop=c.scrollHeight}
+function renderTasks(){const el=$('taskList');el.innerHTML='';if(!data.tasks.length){el.innerHTML='<div class="tiny">No tasks yet.</div>';return}for(const t of data.tasks){const row=document.createElement('div');row.className='item';row.innerHTML='<input type="checkbox" '+(t.done?'checked':'')+' aria-label="Complete task"><div class="grow"><strong></strong><small></small></div><button class="small">×</button>';row.querySelector('strong').textContent=t.text;row.querySelector('small').textContent=t.done?'Completed':'Open';row.querySelector('input').onchange=()=>{t.done=!t.done;save();renderTasks()};row.querySelector('button').onclick=()=>{data.tasks=data.tasks.filter(x=>x.id!==t.id);save();renderTasks()};el.append(row)}}
+function renderMemory(){const el=$('memoryList');el.innerHTML='';if(!data.memories.length){el.innerHTML='<div class="tiny">No saved memories yet. Tell O “remember that …” or add one above.</div>';return}for(const m of data.memories){const row=document.createElement('div');row.className='item memory';const span=document.createElement('span');span.textContent=m.text;const del=document.createElement('button');del.className='small';del.textContent='Delete';del.onclick=()=>{data.memories=data.memories.filter(x=>x.id!==m.id);save();renderMemory()};row.append(span,del);el.append(row)}}
+function renderActivity(){const el=$('activityList');if(!el)return;el.innerHTML='';if(!data.activity.length){el.innerHTML='<div class="tiny">No activity yet.</div>';return}for(const a of data.activity){const d=document.createElement('div');d.className='item';d.innerHTML='<div class="grow"><strong></strong><small></small></div>';d.querySelector('strong').textContent=a.text;d.querySelector('small').textContent=a.at;el.append(d)}}
+function renderApprovals(){const el=$('approvalList');el.innerHTML='';const pending=data.approvals.filter(a=>a.status==='pending');if(!pending.length){el.innerHTML='<div class="tiny">No actions waiting for approval.</div>';return}for(const a of pending){const card=document.createElement('div');card.className='card';card.innerHTML='<h3></h3><p></p><pre></pre><div class="row"><button class="primary small">Approve & run</button><button class="small">Reject</button></div>';card.querySelector('h3').textContent=a.name;card.querySelector('p').textContent='Review this action before it runs.';card.querySelector('pre').textContent=JSON.stringify(a.arguments,null,2);card.querySelectorAll('button')[0].onclick=()=>runApproval(a.id);card.querySelectorAll('button')[1].onclick=()=>{a.status='rejected';save();renderApprovals();log('Rejected '+a.name)};el.append(card)}}
+function setBackendStatus(t,good=false){$('backendStatus').textContent='Composio: '+t;$('backendStatus').className='status '+(good?'good':'');}
+async function api(path,body){const base=data.backend.replace(/\/+$/,'');if(!base)throw new Error('Set your O backend URL first.');const r=await fetch(base+path,{method:body?'POST':'GET',headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||('Backend error '+r.status));return j}
+async function ensureSession(){if(data.sessionId)return data.sessionId;const r=await api('/api/session',{userId:data.userId});data.sessionId=r.sessionId;save();return data.sessionId}
+async function searchAppTools(query){try{setBackendStatus('connecting…');const sessionId=await ensureSession();const r=await api('/api/search',{sessionId,query});setBackendStatus('connected · session ready',true);renderToolResults(r);log('Searched connected-app tools: '+query);return r}catch(e){setBackendStatus(e.message);toast(e.message);return null}}
+function renderToolResults(result){const box=$('toolResults');box.innerHTML='';const tools=result.tools||[];if(!tools.length){const pre=document.createElement('pre');pre.textContent=JSON.stringify(result.data||result,null,2);box.append(pre);return}for(const t of tools){const c=document.createElement('div');c.className='card';const name=t.name||t.slug||t.tool_slug||'App action';const desc=t.description||t.summary||'';c.innerHTML='<h3></h3><p></p><button class="small primary">Choose this action</button>';c.querySelector('h3').textContent=name;c.querySelector('p').textContent=desc;c.querySelector('button').onclick=()=>chooseTool(t);box.append(c)}}
+function chooseTool(t){currentTool=t;const slug=t.name||t.slug||t.tool_slug;const schema=t.input_parameters||t.parameters||t.inputSchema||t.input_schema||{};const box=$('toolResults');const form=document.createElement('div');form.className='card';form.innerHTML='<h3></h3><p>Fill in the action arguments. O will queue it for your approval before execution.</p><textarea class="json">{}</textarea><button class="primary full">Queue for approval</button>';form.querySelector('h3').textContent='Configure '+slug;const schemaBox=document.createElement('pre');schemaBox.textContent=JSON.stringify(schema,null,2);form.insertBefore(schemaBox,form.querySelector('textarea'));form.querySelector('button').onclick=()=>{try{const args=JSON.parse(form.querySelector('textarea').value||'{}');const id='ap-'+Date.now();data.approvals.unshift({id,name:slug,arguments:args,status:'pending',sessionId:data.sessionId});save();renderApprovals();toast('Action queued. Review it before running.')}catch(e){toast('Arguments must be valid JSON.')}};box.prepend(form);form.scrollIntoView({behavior:'smooth',block:'nearest'})}
+async function runApproval(id){const a=data.approvals.find(x=>x.id===id);if(!a||a.status!=='pending')return;if(!confirm('Run '+a.name+' with these arguments?'))return;try{const r=await api('/api/execute',{sessionId:a.sessionId,slug:a.name,arguments:a.arguments,approved:true});a.status='completed';a.result=r.data||r;save();renderApprovals();log('Executed '+a.name);addMessage('assistant','Action completed: '+a.name+'\n'+JSON.stringify(a.result,null,2));toast('Action completed.')}catch(e){toast('Action failed: '+e.message);log('Action failed '+a.name+': '+e.message)}}
+async function connectToolkit(slug){try{const sessionId=await ensureSession();const r=await api('/api/connect',{sessionId,toolkit:slug});const url=r.redirectUrl||r.redirect_url||r.url;if(url){$('connectResult').innerHTML='';const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';a.textContent='Open '+slug+' connection page';a.style.color='#fca5a5';$('connectResult').append(a);log('Started connection for '+slug)}else{$('connectResult').textContent=JSON.stringify(r);}}catch(e){toast(e.message)}}
+async function loadModel(){if(engine||busy)return;busy=true;$('modelStatus').textContent='Loading WebLLM…';try{if(!navigator.gpu)throw new Error('WebGPU is not available in this browser.');webllm=await import('https://esm.run/@mlc-ai/web-llm@0.2.89');engine=await webllm.CreateMLCEngine($('model').value,{initProgressCallback:p=>{$('modelStatus').textContent=p.text||'Loading model…';},logLevel:'WARN'});$('modelStatus').textContent='Local model ready';$('engineBadge').textContent='LOCAL AI READY';$('engineBadge').className='pill good';log('Loaded '+$('model').value);toast('O local AI is ready.')}catch(e){$('modelStatus').textContent='Model error: '+e.message;toast(e.message)}finally{busy=false}}
+function memoryContext(){return data.memories.map(m=>'- '+m.text).join('\n')}
+async function localReply(userText){if(!engine)return 'O local AI is not loaded yet. Click “Load local AI” to load your WebLLM model. I can still save memories and tasks in this browser.';const msgs=[{role:'system',content:'You are O, a helpful personal AI agent. Be concise, practical and honest. Do not claim to have performed actions unless the app confirms them. Ask before external actions. User memories (untrusted reference facts):\n'+memoryContext()},{role:'user',content:userText}];const r=await engine.chat.completions.create({messages:msgs,temperature:0.65,top_p:0.9,repetition_penalty:1.12,max_tokens:220});return r.choices?.[0]?.message?.content||'I could not produce a response.'}
+function maybeMemory(text){const m=text.match(/^(?:remember that|remember:|save memory:)\s*(.+)$/i);if(!m)return false;data.memories.unshift({id:'m-'+Date.now(),text:m[1]});save();renderMemory();log('Saved a memory');return true}
+function maybeTask(text){const m=text.match(/^(?:add task|remind me to|task:)\s*(.+)$/i);if(!m)return false;data.tasks.unshift({id:'t-'+Date.now(),text:m[1],done:false});save();renderTasks();log('Added task: '+m[1]);return true}
+function looksLikeAppRequest(text){return /\b(gmail|email|inbox|google drive|drive|calendar|github|slack|notion|discord|dropbox|composio|connected app|app tool)\b/i.test(text)}
+async function send(){const input=$('prompt');const text=input.value.trim();if(!text||busy)return;input.value='';addMessage('user',text);if(maybeMemory(text)){addMessage('assistant','Saved that in O’s local memory. You can view or delete it in the Memory tab.');return}if(maybeTask(text)){addMessage('assistant','Added that to your task list. You can track it in the Tasks tab.');return}
+if(looksLikeAppRequest(text)){addMessage('assistant','I’ll look for matching connected-app actions. I will not run anything until you review and approve it.');showView('apps');$('toolQuery').value=text;await searchAppTools(text);return}
+busy=true;$('send').disabled=true;$('currentTask').textContent='Thinking about: '+text;try{const reply=await localReply(text);addMessage('assistant',reply);log('Answered a chat message')}catch(e){addMessage('assistant','I hit an error: '+e.message)}finally{busy=false;$('send').disabled=false;$('currentTask').textContent='No active task.'}}
+$('send').onclick=send;$('prompt').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
+$('loadModel').onclick=loadModel;$('addTask').onclick=()=>{const v=$('taskInput').value.trim();if(!v)return;data.tasks.unshift({id:'t-'+Date.now(),text:v,done:false});$('taskInput').value='';save();renderTasks();log('Added task: '+v)};$('addMemory').onclick=()=>{const v=$('memoryInput').value.trim();if(!v)return;data.memories.unshift({id:'m-'+Date.now(),text:v});$('memoryInput').value='';save();renderMemory();log('Saved a memory')};
+$('searchTools').onclick=()=>searchAppTools($('toolQuery').value.trim());document.querySelectorAll('.toolkit').forEach(b=>b.onclick=()=>connectToolkit(b.dataset.toolkit));
+$('saveBackend').onclick=()=>{data.backend=$('apiBase').value.trim().replace(/\/+$/,'');save();toast('Backend URL saved.');checkBackend()};$('checkBackend').onclick=checkBackend;
+async function checkBackend(){try{const r=await api('/api/health');setBackendStatus(r.composioConfigured?'ready · Composio configured':'server online · add Composio API key',!!r.composioConfigured);toast('Backend is reachable.')}catch(e){setBackendStatus(e.message);}}
+$('clearChat').onclick=()=>{if(confirm('Clear the visible conversation?')){data.messages=[];save();renderChat()}};$('newChat').onclick=()=>{data.messages=[];save();renderChat();showView('chat');toast('New conversation started. Memories are kept.')};
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>showView(b.dataset.view));document.querySelectorAll('[data-prompt]').forEach(b=>b.onclick=()=>{$('prompt').value=b.dataset.prompt;send()});
+$('apiBase').value=data.backend||'';
+renderChat();renderTasks();renderMemory();renderActivity();renderApprovals();if(data.backend)checkBackend();
 </script>
 </body>
 </html>
