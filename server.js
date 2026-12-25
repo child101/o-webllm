@@ -16,7 +16,7 @@ const composio = API_KEY ? new Composio({ apiKey: API_KEY }) : null;
 
 function requireAccess(req, res, next) {
   if (!ACCESS_TOKEN) return res.status(503).json({ error: 'Set O_ACCESS_TOKEN in the backend environment first.' });
-  const supplied = String(req.headers.authorization || '').replace(/^Bearer\\s+/i, '');
+  const supplied = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '');
   const a = Buffer.from(supplied);
   const b = Buffer.from(ACCESS_TOKEN);
   if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return res.status(401).json({ error: 'Backend access token is missing or incorrect.' });
