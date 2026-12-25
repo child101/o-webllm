@@ -9,7 +9,9 @@ O is a browser-based personal AI agent prototype built around the real WebLLM ru
 - Long-term local memory: save, view and delete notes in browser storage. Say "remember that ..." in chat to save a memory.
 - Task list: add and complete tasks. Say "add task ..." or "remind me to ..." in chat.
 - Composio session backend: creates and reuses a Composio session for this browser user.
-- Dynamic app-tool search: describe an app task (for example, "find tools to search Gmail") and O searches Composio's tool catalog for relevant actions.
+- Dynamic app-tool search: describe an app task and O searches Composio's tool catalog for relevant actions.
+- Local model action selection: when a supported Hermes 3 model is loaded, O passes the discovered tool schemas to WebLLM and lets the model choose a matching action and prepare arguments.
+- Cloudflare shortcut: start a Cloudflare account connection from the Apps tab.
 - Connect apps: start Composio Connect Link flows for Gmail, Google Drive, GitHub, Slack, Notion and Google Calendar.
 - Human approval gate: selected app actions are queued for review. O only sends them to the backend after you approve them.
 
@@ -47,7 +49,7 @@ Do not commit .env, your Composio API key, or your access token.
 
 Open Apps & integrations, choose an app, and authorize it through the Composio Connect Link. You can also type a natural-language task into chat; recognizable app requests are routed to Composio tool search.
 
-Tool search returns action schemas. Select an action, enter its JSON arguments, and queue it. Review the action and choose Approve & run before execution.
+Tool search returns action schemas. With a supported Hermes 3 model loaded, O can choose one discovered action and prepare its arguments. Otherwise, choose an action manually and enter its JSON arguments. Every action is queued for review; choose Approve & run before execution. The supported WebLLM function-calling model ID added to the selector is `Hermes-3-Llama-3.1-8B-q4f16_1-MLC`.
 
 ## Current limitations
 
@@ -56,7 +58,8 @@ This is an early single-user prototype, not a full Nod replacement yet.
 - The app backend currently uses one private access token. It is suitable only for a private personal deployment. Do not expose it as a public multi-user service. A production version needs real user authentication, per-user session ownership, rate limits, and stronger approval auditing.
 - Tasks are a persistent checklist, not scheduled background jobs. Browser timers and service workers are not represented as a reliable always-on agent.
 - Website browsing, computer-use automation, file workspace, learned skills, proactive monitoring and background schedules are not implemented yet.
-- App tool discovery and execution are real Composio calls, but the user currently selects the discovered action and supplies its arguments. O does not yet autonomously plan and chain multiple app tools.
+- O currently chooses at most one app tool per request. It does not yet autonomously plan and chain multiple app tools or verify a multi-step workflow.
+- The Hermes 3 8B model is substantially larger than the default small chat models and may be slow or memory-intensive on some devices. The small default models remain useful for ordinary chat but are not the configured function-calling model.
 - Local chat uses WebLLM; the browser model's tool-calling abilities vary by model. App actions are kept on an explicit review-and-approve path.
 - Memory and chat are stored in this browser's local storage. Clearing site data removes them.
 
