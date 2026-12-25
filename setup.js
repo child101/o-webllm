@@ -46,7 +46,7 @@ try {
   if (generatedToken) {
     console.log('\nCOPY THIS O ACCESS TOKEN INTO O WEBLLM → SECURE VAULT. It is shown only now:');
     console.log('\n' + accessToken + '\n');
-    console.log('The token is stored in .env. Do not share it.');
+    console.log('Only its SHA-256 hash is stored in .env. The raw token is shown once; save it in O's encrypted browser vault.');
   }
 } finally {
   rl.close();
