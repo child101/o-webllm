@@ -12,7 +12,7 @@ const app = express();
 app.use(express.json({ limit: '1mb' }));
 
 const PORT = Number(process.env.PORT || 3000);
-const ACCESS_TOKEN = process.env.O_ACCESS_TOKEN;
+const ACCESS_TOKEN_HASH = process.env.O_ACCESS_TOKEN_HASH || (process.env.O_ACCESS_TOKEN ? crypto.createHash('sha256').update(process.env.O_ACCESS_TOKEN).digest('hex') : '');
 async function unlockComposioKey() {
   if (process.env.COMPOSIO_API_KEY) return process.env.COMPOSIO_API_KEY;
   const secretPath = path.join(__dirname, 'o-secrets.json');
