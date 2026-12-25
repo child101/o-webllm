@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>O WebLLM</title>
+<style>
+:root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;color:#f4f4f5;background:#09090b;font-synthesis:none}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 15% 0%,#351014 0,transparent 36%),#09090b}
+button,input,select,textarea{font:inherit}button{cursor:pointer;border:1px solid #3f3f46;background:#18181b;color:#fafafa;border-radius:10px;padding:10px 14px}button:hover:not(:disabled){border-color:#ef4444;background:#27272a}button:disabled{opacity:.45;cursor:not-allowed}
+.shell{max-width:1180px;margin:auto;padding:22px;display:grid;grid-template-columns:300px minmax(0,1fr);gap:18px;min-height:100vh}
+.panel,.main{border:1px solid #27272a;background:#111113eF;border-radius:16px;box-shadow:0 18px 60px #0005}.panel{padding:18px;align-self:start}.main{display:flex;flex-direction:column;min-height:calc(100vh - 44px);overflow:hidden}
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:20px}.mark{width:38px;height:38px;border-radius:12px;background:#dc2626;display:grid;place-items:center;font-weight:900;font-size:21px}.brand h1{font-size:19px;margin:0}.sub{font-size:12px;color:#a1a1aa;margin-top:3px}
+label{display:block;color:#a1a1aa;font-size:12px;margin:17px 0 7px}select,textarea,input{width:100%;background:#09090b;color:#fafafa;border:1px solid #3f3f46;border-radius:10px;padding:11px;outline:none}select:focus,textarea:focus{border-color:#ef4444}
+.full{width:100%;margin-top:10px}.primary{background:#b91c1c;border-color:#dc2626}.status{margin-top:14px;padding:12px;border:1px solid #27272a;border-radius:10px;color:#d4d4d8;font-size:12px;line-height:1.5}.bar{height:6px;background:#27272a;border-radius:9px;margin-top:9px;overflow:hidden}.bar span{display:block;height:100%;width:0;background:#ef4444;transition:width .2s}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.metric{background:#09090b;border:1px solid #27272a;border-radius:10px;padding:10px}.metric b{display:block;font-size:18px;font-variant-numeric:tabular-nums}.metric small{color:#a1a1aa;font-size:10px}
+.section{font-size:11px;color:#71717a;text-transform:uppercase;letter-spacing:.12em;margin-top:22px}
+.top{padding:18px 22px;border-bottom:1px solid #27272a;display:flex;justify-content:space-between;align-items:center;gap:12px}.top strong{font-size:14px}.pill{font-size:11px;color:#fca5a5;background:#450a0a;border:1px solid #7f1d1d;border-radius:99px;padding:5px 9px}
+.chat{padding:22px;display:flex;flex-direction:column;gap:16px;flex:1;overflow:auto;max-height:calc(100vh - 220px)}.welcome{margin:auto;text-align:center;max-width:440px;color:#a1a1aa}.welcome h2{color:#fafafa;font-size:25px;margin-bottom:8px}.bubble{max-width:88%;padding:13px 15px;border-radius:14px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}.user{align-self:flex-end;background:#7f1d1d;color:#fff;border-bottom-right-radius:4px}.assistant{align-self:flex-start;background:#202024;border:1px solid #303036;border-bottom-left-radius:4px}.bubble .who{font-size:10px;color:#a1a1aa;margin-bottom:5px;text-transform:uppercase;letter-spacing:.1em}
+.composer{padding:16px 18px;border-top:1px solid #27272a;display:flex;gap:10px;align-items:flex-end}.composer textarea{resize:vertical;min-height:48px;max-height:160px}.composer button{min-height:48px}.hint{padding:0 20px 14px;color:#71717a;font-size:11px}
+.row{display:flex;gap:8px}.row>*{flex:1}.tiny{font-size:11px;color:#a1a1aa;line-height:1.5}.danger{color:#fca5a5}.hide{display:none!important}
+@media(max-width:800px){.shell{grid-template-columns:1fr;padding:12px}.main{min-height:70vh}.panel{order:0}.main{order:1}.chat{max-height:55vh}.metrics{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:520px){.metrics{grid-template-columns:1fr 1fr}.top{align-items:flex-start;flex-direction:column}.bubble{max-width:96%}}
+</style>
+</head>
+<body>
+<div class="shell">
+<aside class="panel">
+ <div class="brand"><div class="mark">O</div><div><h1>O WebLLM</h1><div class="sub">Browser AI performance lab</div></div></div>
+ <div class="section">Engine setup</div>
+ <label for="model">WebLLM model</label>
+ <select id="model">
+  <option value="Llama-3.2-1B-Instruct-q4f32_1-MLC">Llama 3.2 1B · Q4</option>
+  <option value="Qwen2.5-0.5B-Instruct-q4f32_1-MLC">Qwen 2.5 0.5B · Q4</option>
+  <option value="Qwen2.5-1.5B-Instruct-q4f32_1-MLC">Qwen 2.5 1.5B · Q4</option>
+  <option value="SmolLM2-360M-Instruct-q4f32_1-MLC">SmolLM2 360M · Q4</option>
+ </select>
+ <button id="load" class="primary full">Load model</button>
+ <button id="unload" class="full" disabled>Unload model</button>
+ <div class="status"><div id="statusText">Not loaded. Choose a model and press Load model.</div><div class="bar"><span id="progress"></span></div></div>
+ <div class="section">Live performance</div>
+ <div class="metrics">
+  <div class="metric"><b id="tok">—</b><small>EST. TOKENS / SEC</small></div>
+  <div class="metric"><b id="time">—</b><small>LAST RESPONSE</small></div>
+  <div class="metric"><b id="chars">0</b><small>OUTPUT CHARS</small></div>
+  <div class="metric"><b id="runs">0</b><small>MEASURED RUNS</small></div>
+ </div>
+ <div class="section">Benchmark</div>
+ <p class="tiny">Runs a real generation with the loaded model. The token rate is estimated from output words, not reported as an exact tokenizer count.</p>
+ <button id="benchmark" class="full" disabled>Run benchmark</button>
+ <button id="reset" class="full">Reset measurements</button>
+ <div class="section">Device</div>
+ <div class="status tiny" id="device">Checking browser capabilities…</div>
+ <p class="tiny">Model files are downloaded and cached by WebLLM in your browser. The first load can take a while. WebGPU is required.</p>
+</aside>
+<main class="main">
+ <header class="top"><strong>Local AI Chat</strong><span class="pill" id="engineState">ENGINE OFFLINE</span></header>
+ <section class="chat" id="chat" aria-live="polite">
+  <div class="welcome" id="welcome"><h2>Run AI in your browser.</h2><p>Load a model to start chatting. O WebLLM measures generation speed using the actual WebLLM runtime.</p></div>
+ </section>
+ <div class="composer"><textarea id="prompt" placeholder="Load a model, then ask something…" rows="1" disabled></textarea><button id="send" class="primary" disabled>Send</button></div>
+ <div class="hint">Runs locally in this browser after model download. No API key required. Performance depends on your device, browser, model, and thermal state.</div>
+</main>
+</div>
+<script type="module">
+import * as webllm from "https://esm.run/@mlc-ai/web-llm@0.2.89";
+
+const $ = id => document.getElementById(id);
+let engine = null;
+let busy = false;
+let history = [];
+let runCount = 0;
+let lastRate = null;
+let lastDuration = null;
+
+function status(message, percent) {
+  $("statusText").textContent = message;
+  if (typeof percent === "number") $("progress").style.width = Math.max(0,Math.min(100,percent)) + "%";
+}
+function setReady(ready) {
+  $("load").disabled = ready || busy;
+  $("unload").disabled = !ready || busy;
+  $("benchmark").disabled = !ready || busy;
+  $("send").disabled = !ready || busy;
+  $("prompt").disabled = !ready || busy;
+  $("engineState").textContent = ready ? "ENGINE READY" : "ENGINE OFFLINE";
+  $("engineState").style.color = ready ? "#86efac" : "#fca5a5";
+}
+function addBubble(role, content) {
+  $("welcome").classList.add("hide");
+  const node = document.createElement("div");
+  node.className = "bubble " + (role === "user" ? "user" : "assistant");
+  const who = document.createElement("div");
+  who.className = "who";
+  who.textContent = role === "user" ? "You" : "O WebLLM";
+  const body = document.createElement("div");
+  body.textContent = content;
+  node.append(who,body);
+  $("chat").append(node);
+  $("chat").scrollTop = $("chat").scrollHeight;
+  return body;
+}
+function estimateTokens(text) {
+  return Math.max(1, Math.round(text.trim().split(/\s+/).filter(Boolean).length * 1.3));
+}
+function updateMetrics(text, elapsed) {
+  const tokens = estimateTokens(text);
+  lastRate = tokens / Math.max(elapsed,0.001);
+  lastDuration = elapsed;
+  runCount++;
+  $("tok").textContent = lastRate.toFixed(1);
+  $("time").textContent = elapsed.toFixed(2) + "s";
+  $("chars").textContent = text.length.toLocaleString();
+  $("runs").textContent = runCount;
+}
+async function loadModel() {
+  if (busy || engine) return;
+  busy = true;
+  setReady(false);
+  $("load").disabled = true;
+  status("Preparing WebGPU and loading model…",0);
+  try {
+    if (!navigator.gpu) throw new Error("WebGPU is unavailable in this browser. Try a current version of Chrome or Edge with WebGPU enabled.");
+    const model = $("model").value;
+    engine = await webllm.CreateMLCEngine(model,{
+      initProgressCallback: report => {
+        const p = report && typeof report.progress === "number" ? report.progress * 100 : 0;
+        status(report?.text || "Loading model…",p);
+      },
+      logLevel: "WARN"
+    });
+    history = [];
+    status("Model loaded and ready.",100);
+    setReady(true);
+  } catch (error) {
+    engine = null;
+    status("Load failed: " + (error?.message || String(error)),0);
+    $("engineState").textContent = "LOAD FAILED";
+  } finally {
+    busy = false;
+    if (!engine) $("load").disabled = false;
+    setReady(!!engine);
+  }
+}
+async function unloadModel() {
+  if (!engine || busy) return;
+  busy = true;
+  setReady(false);
+  status("Unloading model…",0);
+  try {
+    await engine.unload();
+    engine = null;
+    history = [];
+    status("Model unloaded.",0);
+  } catch(error) {
+    status("Unload error: " + (error?.message || String(error)),0);
+  } finally {
+    busy = false;
+    setReady(!!engine);
+  }
+}
+async function generate(messages, target) {
+  if (!engine || busy) return;
+  busy = true;
+  setReady(true);
+  $("send").disabled = true;
+  $("benchmark").disabled = true;
+  const started = performance.now();
+  let output = "";
+  try {
+    const stream = await engine.chat.completions.create({
+      messages,
+      temperature: 0.7,
+      max_tokens: 256,
+      stream: true
+    });
+    for await (const chunk of stream) {
+      const part = chunk.choices?.[0]?.delta?.content;
+      if (part) {
+        output += part;
+        target.textContent = output;
+        $("chat").scrollTop = $("chat").scrollHeight;
+      }
+    }
+    const elapsed = (performance.now() - started) / 1000;
+    updateMetrics(output,elapsed);
+    return output;
+  } catch(error) {
+    target.textContent = "Generation error: " + (error?.message || String(error));
+    return null;
+  } finally {
+    busy = false;
+    setReady(!!engine);
+  }
+}
+async function sendMessage() {
+  const text = $("prompt").value.trim();
+  if (!text || !engine || busy) return;
+  $("prompt").value = "";
+  addBubble("user",text);
+  const messages = [...history,{role:"user",content:text}];
+  const target = addBubble("assistant","Thinking…");
+  const answer = await generate(messages,target);
+  if (answer !== null) history = [...messages,{role:"assistant",content:answer}];
+}
+async function benchmark() {
+  if (!engine || busy) return;
+  const target = addBubble("assistant","Running benchmark generation…");
+  const result = await generate([
+    {role:"system",content:"Answer clearly and concisely."},
+    {role:"user",content:"Explain in a few sentences how a browser can run a language model locally using WebGPU."}
+  ],target);
+  if (result !== null) status("Benchmark finished. Estimated rate: " + lastRate.toFixed(1) + " tokens/sec.",100);
+}
+$("load").addEventListener("click",loadModel);
+$("unload").addEventListener("click",unloadModel);
+$("send").addEventListener("click",sendMessage);
+$("benchmark").addEventListener("click",benchmark);
+$("prompt").addEventListener("keydown",event=>{
+  if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); sendMessage(); }
+});
+$("reset").addEventListener("click",()=>{
+  runCount=0;lastRate=null;lastDuration=null;
+  $("tok").textContent="—";$("time").textContent="—";$("chars").textContent="0";$("runs").textContent="0";
+  status(engine ? "Measurements reset. Ready." : "Not loaded. Choose a model and press Load model.",engine?100:0);
+});
+const gpu = !!navigator.gpu;
+const memory = navigator.deviceMemory ? navigator.deviceMemory + " GB reported RAM" : "RAM estimate unavailable";
+$("device").textContent = (gpu ? "WebGPU available" : "WebGPU unavailable") + " · " + memory + " · " + navigator.hardwareConcurrency + " logical CPU threads";
+</script>
+</body>
+</html>
