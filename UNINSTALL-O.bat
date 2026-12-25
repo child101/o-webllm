@@ -10,7 +10,7 @@ echo This removes the entire O WebLLM folder:
 echo %ROOT%
 echo.
 echo It deletes the local app files, backend, dependencies, settings,
-echo Composio API key file (.env), and this uninstaller.
+echo encrypted Composio key, backend token (.env), and this uninstaller.
 echo It does NOT delete your GitHub repository or revoke app connections
 echo inside Composio or other services.
 echo.
