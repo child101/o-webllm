@@ -16,7 +16,7 @@ The Composio API key is not placed in the HTML, CodePen, or browser storage. The
 
 ## Remove O from this computer
 
-Double-click **UNINSTALL-O.bat** in the extracted O folder. It asks you to type `DELETE O`, then removes the entire local O folder, including the backend, downloaded Node dependencies, encrypted Composio key, access token, settings, and the batch files.
+Double-click **UNINSTALL-O.bat** in the extracted O folder. It asks you to type `DELETE O`, then removes the entire local O folder, including the backend, downloaded Node dependencies, encrypted Composio key, backend access token, settings, and the batch files. It leaves the system-wide Node.js installation in place because other apps may use it.
 
 The uninstaller does not delete the GitHub repository and does not revoke app connections or tokens inside Composio or other services. Revoke those separately from their provider dashboards if you want to disconnect them too.
 
