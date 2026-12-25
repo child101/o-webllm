@@ -20,30 +20,44 @@ The original performance benchmark is preserved at /webllm-lab and in webllm-lab
 ## Architecture
 
 - index.html — browser UI, local WebLLM chat, browser memory, tasks, approval queue.
-- server.js — private Node.js backend. Composio API keys stay here, never in browser JavaScript.
+- server.js — optional private Node.js backend for local/server deployments.
+- worker.js and wrangler.toml — Cloudflare Workers Composio bridge for a hosted backend.
 - package.json — Node dependencies.
 - .env.example — environment variable template.
 
 Composio sessions provide per-user connections, dynamic tool discovery, authorization and execution. See the official Composio sessions guide at https://docs.composio.dev/docs/sessions and tool execution guide at https://docs.composio.dev/docs/sessions/executing-tools.
 
-## Run the backend
+## Deploy the Composio bridge to Cloudflare Workers
 
-Requires Node.js 22.22.3 or newer.
+The browser UI can stay on CodePen or another static host. The private Composio bridge runs as a Cloudflare Worker, so you do not need Replit or a server running on your laptop.
 
-1. Download or clone this repository.
-2. In the project folder, copy .env.example to .env.
-3. In .env, set COMPOSIO_API_KEY to your Composio project API key.
-4. Set O_ACCESS_TOKEN to a long random secret used to protect this private backend.
-5. In PowerShell, run:
+Requires Node.js 22.22.3 or newer and a Cloudflare account with Workers enabled.
+
+1. Download the repository ZIP from https://github.com/child101/o-webllm/archive/refs/heads/main.zip and extract it.
+2. Open PowerShell in the extracted `o-webllm-main` folder.
+3. Install dependencies and sign in to Cloudflare:
 
        npm install
-       npm start
+       npx wrangler login
 
-6. Open the browser app served by the backend at http://localhost:3000.
-7. In O's Quick settings, enter the backend URL and the same O_ACCESS_TOKEN, then select Save backend settings.
-8. Select Check connection. Load a local model with Load local AI.
+4. Add your Composio project API key as a Worker secret:
 
-Do not commit .env, your Composio API key, or your access token.
+       npx wrangler secret put COMPOSIO_API_KEY
+
+   Paste the key when Wrangler prompts you. Do not put it in CodePen or HTML.
+5. Create a long random access token and add it as a second Worker secret:
+
+       npx wrangler secret put O_ACCESS_TOKEN
+
+   Save the exact token somewhere private; you will enter it in O's Quick settings.
+6. Deploy:
+
+       npx wrangler deploy
+
+7. Wrangler prints your Worker URL, normally `https://o-webllm-agent.<your-subdomain>.workers.dev`. This is your O backend URL.
+8. In O's Quick settings, enter that URL and the O_ACCESS_TOKEN, then select Save backend settings and Check connection.
+
+Cloudflare Worker secrets stay on the server side. The access token entered into a browser is available to that browser session, so keep your personal O frontend private and do not share the token. This prototype uses a single personal access token, not full multi-user authentication.
 
 ## Connecting apps
 
