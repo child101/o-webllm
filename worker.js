@@ -95,9 +95,17 @@ export default {
         const query = String(body.query || '').trim().slice(0, 1200);
         if (!query) return json({ error: 'Enter what you want O to do.' }, 400);
         const session = await composio.sessions.use(body.sessionId);
-        const result = await session.execute('COMPOSIO_SEARCH_TOOLS', { queries: [{ use_case: query }] });
-        const data = resultData(result);
-        return json({ tools: findToolArray(data), data });
+        const data = await session.search({ query });
+        const tools = Object.values(data.toolSchemas || {}).map(tool => ({
+          tool_slug: tool.toolSlug,
+          name: tool.toolSlug,
+          toolkit: tool.toolkit,
+          description: tool.description || '',
+          input_parameters: tool.inputSchema || {},
+          output_schema: tool.outputSchema || {},
+          has_full_schema: tool.hasFullSchema !== false
+        }));
+        return json({ tools, data });
       }
 
       if (url.pathname === '/api/connect' && request.method === 'POST') {
