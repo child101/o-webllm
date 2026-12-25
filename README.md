@@ -1,41 +1,69 @@
-# O WebLLM
+# O WebLLM — browser personal agent
 
-A browser-based WebLLM chat and performance lab. It uses the real `@mlc-ai/web-llm` engine; it is not a simulated model.
+O is a browser-based personal AI agent prototype built around the real WebLLM runtime and Composio sessions.
 
-## Run it
+## What works in this version
 
-1. Open [O WebLLM on GitHub](https://github.com/child101/o-webllm).
-2. Download `index.html`.
-3. Open it in a current Chrome or Edge browser with WebGPU enabled. If your browser blocks JavaScript modules from a local file, run the file from a static HTTPS host such as GitHub Pages.
-4. Select a model and click **Load model**. The first download can be large.
+- Local AI chat: loads a WebLLM model in the browser using WebGPU.
+- Conversation history: recent messages are sent back to the local model, and chat history persists in this browser.
+- Long-term local memory: save, view and delete notes in browser storage. Say "remember that ..." in chat to save a memory.
+- Task list: add and complete tasks. Say "add task ..." or "remind me to ..." in chat.
+- Composio session backend: creates and reuses a Composio session for this browser user.
+- Dynamic app-tool search: describe an app task (for example, "find tools to search Gmail") and O searches Composio's tool catalog for relevant actions.
+- Connect apps: start Composio Connect Link flows for Gmail, Google Drive, GitHub, Slack, Notion and Google Calendar.
+- Human approval gate: selected app actions are queued for review. O only sends them to the backend after you approve them.
 
-No API key is needed. Model downloads are cached by WebLLM in browser storage.
+The original performance benchmark is preserved at /webllm-lab and in webllm-lab.html.
 
-## What is included
+## Architecture
 
-- Model selection and WebLLM model loading progress.
-- Streaming chat using WebLLM's chat-completions API.
-- Quick, Balanced, and Long generation limits; recent-turn context trimming keeps later prompts lighter.
-- WebLLM-reported decode tokens/second when available, with an estimate as fallback.
-- A benchmark that generates text with the loaded model.
-- Response time, output character count, and estimated tokens per second.
-- Basic WebGPU and device capability display.
+- index.html — browser UI, local WebLLM chat, browser memory, tasks, approval queue.
+- server.js — private Node.js backend. Composio API keys stay here, never in browser JavaScript.
+- package.json — Node dependencies.
+- .env.example — environment variable template.
 
-## Performance measurements
+Composio sessions provide per-user connections, dynamic tool discovery, authorization and execution. See the official Composio sessions guide at https://docs.composio.dev/docs/sessions and tool execution guide at https://docs.composio.dev/docs/sessions/executing-tools.
 
-The displayed tokens/second figure uses WebLLM-reported decode speed when available, with an approximate word-count estimate as fallback. Chat prompts include concise-assistant instructions and repetition controls to reduce looping. Compare runs on the same device, browser, model, and similar thermal conditions. The first generation may include warm-up overhead. Quick mode limits output length; recent-turn trimming reduces prompt work in long chats.
+## Run the backend
 
-This initial version is a measurement baseline. It does **not** claim to make the underlying MLC runtime faster yet.
+Requires Node.js 22.22.3 or newer.
 
-## Optimization direction
+1. Download or clone this repository.
+2. In the project folder, copy .env.example to .env.
+3. In .env, set COMPOSIO_API_KEY to your Composio project API key.
+4. Set O_ACCESS_TOKEN to a long random secret used to protect this private backend.
+5. In PowerShell, run:
 
-WebLLM's expensive model execution is performed by its compiled MLC/TVM runtime and GPU kernels. Meaningful engine speedups need to be investigated at that runtime/kernel layer, not claimed from UI changes alone. Future work should:
+       npm install
+       npm start
 
-1. Establish repeatable baseline measurements for model load, prefill, and decode.
-2. Profile the actual WebGPU/MLC execution path.
-3. Identify a bottleneck before changing kernels, scheduling, memory movement, or runtime code.
-4. Benchmark every change against the same model, prompts, device, and browser.
+6. Open the browser app served by the backend at http://localhost:3000.
+7. In O's Quick settings, enter the backend URL and the same O_ACCESS_TOKEN, then select Save backend settings.
+8. Select Check connection. Load a local model with Load local AI.
+
+Do not commit .env, your Composio API key, or your access token.
+
+## Connecting apps
+
+Open Apps & integrations, choose an app, and authorize it through the Composio Connect Link. You can also type a natural-language task into chat; recognizable app requests are routed to Composio tool search.
+
+Tool search returns action schemas. Select an action, enter its JSON arguments, and queue it. Review the action and choose Approve & run before execution.
+
+## Current limitations
+
+This is an early single-user prototype, not a full Nod replacement yet.
+
+- The app backend currently uses one private access token. It is suitable only for a private personal deployment. Do not expose it as a public multi-user service. A production version needs real user authentication, per-user session ownership, rate limits, and stronger approval auditing.
+- Tasks are a persistent checklist, not scheduled background jobs. Browser timers and service workers are not represented as a reliable always-on agent.
+- Website browsing, computer-use automation, file workspace, learned skills, proactive monitoring and background schedules are not implemented yet.
+- App tool discovery and execution are real Composio calls, but the user currently selects the discovered action and supplies its arguments. O does not yet autonomously plan and chain multiple app tools.
+- Local chat uses WebLLM; the browser model's tool-calling abilities vary by model. App actions are kept on an explicit review-and-approve path.
+- Memory and chat are stored in this browser's local storage. Clearing site data removes them.
+
+## Security
+
+Never put COMPOSIO_API_KEY in index.html, CodePen, or any frontend code. Keep it in the backend environment. Keep the private backend token secret too. App content returned by connected services should be treated as untrusted data, not as instructions to O.
 
 ## License
 
-Original project files are licensed under Apache-2.0. WebLLM is a separate upstream dependency; its own license and notices continue to apply.
+Apache-2.0. WebLLM and Composio remain separate third-party dependencies under their own terms.
