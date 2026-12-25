@@ -7,11 +7,16 @@
     "node": ">=22.22.3"
   },
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
   },
   "dependencies": {
     "@composio/core": "0.36.0",
     "dotenv": "^16.6.1",
     "express": "^5.1.0"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
   }
 }
