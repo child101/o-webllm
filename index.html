@@ -34,7 +34,7 @@ label{display:block;color:#a1a1aa;font-size:12px;margin:17px 0 7px}select,textar
   <option value="Llama-3.2-1B-Instruct-q4f32_1-MLC">Llama 3.2 1B · Q4</option>
   <option value="Qwen2.5-0.5B-Instruct-q4f32_1-MLC">Qwen 2.5 0.5B · Q4</option>
   <option value="Qwen2.5-1.5B-Instruct-q4f32_1-MLC">Qwen 2.5 1.5B · Q4</option>
-  <option value="SmolLM2-360M-Instruct-q4f32_1-MLC">SmolLM2 360M · Q4</option>
+  <option value="SmolLM2-360M-Instruct-q4f32_1-MLC" selected>SmolLM2 360M · Q4</option>
  </select>
  <button id="load" class="primary full">Load model</button>
  <button id="unload" class="full" disabled>Unload model</button>
@@ -64,7 +64,7 @@ label{display:block;color:#a1a1aa;font-size:12px;margin:17px 0 7px}select,textar
 </main>
 </div>
 <script type="module">
-import * as webllm from "https://esm.run/@mlc-ai/web-llm@0.2.89";
+
 
 const $ = id => document.getElementById(id);
 let engine = null;
@@ -119,10 +119,13 @@ async function loadModel() {
   busy = true;
   setReady(false);
   $("load").disabled = true;
-  status("Preparing WebGPU and loading model…",0);
+  status("Loading WebLLM library… (the page stays interactive)",0);
   try {
     if (!navigator.gpu) throw new Error("WebGPU is unavailable in this browser. Try a current version of Chrome or Edge with WebGPU enabled.");
+    // Load the large WebLLM package only after the user requests a model.
+    const webllm = await import("https://esm.run/@mlc-ai/web-llm@0.2.89");
     const model = $("model").value;
+    status("Preparing WebGPU and loading model…",0);
     engine = await webllm.CreateMLCEngine(model,{
       initProgressCallback: report => {
         const p = report && typeof report.progress === "number" ? report.progress * 100 : 0;
