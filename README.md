@@ -23,7 +23,7 @@ No API key is needed. Model downloads are cached by WebLLM in browser storage.
 
 ## Performance measurements
 
-The displayed tokens/second figure uses WebLLM-reported completion/decode usage when available, with an approximate word-count estimate as fallback. Compare runs on the same device, browser, model, and similar thermal conditions. The first generation may include warm-up overhead. Quick mode limits output length; recent-turn trimming reduces prompt work in long chats.
+The displayed tokens/second figure uses WebLLM-reported decode speed when available, with an approximate word-count estimate as fallback. Chat prompts include concise-assistant instructions and repetition controls to reduce looping. Compare runs on the same device, browser, model, and similar thermal conditions. The first generation may include warm-up overhead. Quick mode limits output length; recent-turn trimming reduces prompt work in long chats.
 
 This initial version is a measurement baseline. It does **not** claim to make the underlying MLC runtime faster yet.
 
