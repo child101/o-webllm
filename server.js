@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import express from 'express';
 import path from 'node:path';
+import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { Composio } from '@composio/core';
 
@@ -10,7 +11,18 @@ app.use(express.json({ limit: '1mb' }));
 
 const PORT = Number(process.env.PORT || 3000);
 const API_KEY = process.env.COMPOSIO_API_KEY;
+const ACCESS_TOKEN = process.env.O_ACCESS_TOKEN;
 const composio = API_KEY ? new Composio({ apiKey: API_KEY }) : null;
+
+function requireAccess(req, res, next) {
+  if (!ACCESS_TOKEN) return res.status(503).json({ error: 'Set O_ACCESS_TOKEN in the backend environment first.' });
+  const supplied = String(req.headers.authorization || '').replace(/^Bearer\\s+/i, '');
+  const a = Buffer.from(supplied);
+  const b = Buffer.from(ACCESS_TOKEN);
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return res.status(401).json({ error: 'Backend access token is missing or incorrect.' });
+  next();
+}
+app.use('/api', requireAccess);
 
 function requireComposio(req, res, next) {
   if (!composio) return res.status(503).json({ error: 'Composio is not configured. Add COMPOSIO_API_KEY to the backend environment.' });
