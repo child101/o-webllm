@@ -56,7 +56,7 @@ if exist ".env" attrib +h ".env" >nul 2>&1
 
 echo.
 echo Starting O backend...
-start "O WebLLM Backend" cmd /k "cd /d ""%~dp0"" && npm start"
+start "O WebLLM Backend" /D "%~dp0" node server.js
 timeout /t 3 /nobreak >nul
 start "" "http://127.0.0.1:3000"
 echo O is opening in your browser.
