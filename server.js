@@ -8,6 +8,9 @@ import { fileURLToPath } from 'node:url';
 import { Composio } from '@composio/core';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const pidFile = path.join(__dirname, 'o-server.pid');
+fs.writeFileSync(pidFile, String(process.pid));
+process.on('exit', () => { try { fs.unlinkSync(pidFile); } catch {} });
 const app = express();
 app.use(express.json({ limit: '1mb' }));
 
@@ -158,10 +161,7 @@ app.post('/api/execute', requireComposio, async (req, res) => {
 app.get('/', (_req, res) => res.sendFile(path.join(__dirname, 'index.html')));
 app.get('/webllm-lab', (_req, res) => res.sendFile(path.join(__dirname, 'webllm-lab.html')));
 
-const pidFile = path.join(__dirname, 'o-server.pid');
 app.listen(PORT, '127.0.0.1', () => {
-  fs.writeFileSync(pidFile, String(process.pid));
-  process.on('exit', () => { try { fs.unlinkSync(pidFile); } catch {} });
   console.log('O WebLLM agent listening on port ' + PORT);
   console.log('Composio: ' + (composio ? 'configured' : 'not configured'));
 });
