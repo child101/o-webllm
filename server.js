@@ -3,6 +3,7 @@ import express from 'express';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
+import readline from 'node:readline';
 import { fileURLToPath } from 'node:url';
 import { Composio } from '@composio/core';
 
