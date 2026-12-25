@@ -43,13 +43,13 @@ label{display:block;color:#a1a1aa;font-size:12px;margin:17px 0 7px}select,textar
  <div class="status"><div id="statusText">Not loaded. Choose a model and press Load model.</div><div class="bar"><span id="progress"></span></div></div>
  <div class="section">Live performance</div>
  <div class="metrics">
-  <div class="metric"><b id="tok">—</b><small>EST. TOKENS / SEC</small></div>
+  <div class="metric"><b id="tok">—</b><small>TOKENS / SEC</small></div>
   <div class="metric"><b id="time">—</b><small>LAST RESPONSE</small></div>
   <div class="metric"><b id="chars">0</b><small>OUTPUT CHARS</small></div>
   <div class="metric"><b id="runs">0</b><small>MEASURED RUNS</small></div>
  </div>
  <div class="section">Benchmark</div>
- <p class="tiny">Runs a real generation with the loaded model. The token rate is estimated from output words, not reported as an exact tokenizer count.</p>
+ <p class="tiny">Runs a real generation with the loaded model. Uses WebLLM decode-speed telemetry when available.</p>
  <button id="benchmark" class="full" disabled>Run benchmark</button>
  <button id="reset" class="full">Reset measurements</button>
  <div class="section">Device</div>
@@ -178,8 +178,11 @@ async function generate(messages, target) {
   try {
     const stream = await engine.chat.completions.create({
       messages,
-      temperature: 0.35,
+      temperature: 0.7,
       top_p: 0.9,
+      repetition_penalty: 1.12,
+      frequency_penalty: 0.25,
+      presence_penalty: 0.1,
       max_tokens: Number($("speedMode").value),
       stream: true,
       stream_options: { include_usage: true }
@@ -211,10 +214,14 @@ async function sendMessage() {
   addBubble("user",text);
   // Keep only recent turns so long conversations do not make every prompt slower.
   const recentHistory = history.slice(-8);
-  const messages = [...recentHistory,{role:"user",content:text}];
+  const messages = [
+    {role:"system",content:"You are O, a helpful, clear, friendly AI assistant. Answer the user directly. Keep simple greetings very short. Do not repeat greetings, phrases, or sentences. Avoid loops and repetition. For normal questions, give a concise but useful answer. If you do not know something, say so."},
+    ...recentHistory,
+    {role:"user",content:text}
+  ];
   const target = addBubble("assistant","Thinking…");
   const answer = await generate(messages,target);
-  if (answer !== null) history = [...messages,{role:"assistant",content:answer}];
+  if (answer !== null) history = [...recentHistory,{role:"user",content:text},{role:"assistant",content:answer}];
 }
 async function benchmark() {
   if (!engine || busy) return;
