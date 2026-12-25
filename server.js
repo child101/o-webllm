@@ -44,7 +44,7 @@ function resultData(result) {
 function findToolArray(value, depth = 0) {
   if (depth > 5 || value == null) return [];
   if (Array.isArray(value)) {
-    if (value.some(x => x && typeof x === 'object' && (x.name || x.slug || x.tool_slug))) return value;
+    if (value.some(x => x && typeof x === 'object' && (x.name || x.slug || x.tool_slug || x.toolSlug))) return value;
     for (const item of value) {
       const found = findToolArray(item, depth + 1);
       if (found.length) return found;
