@@ -36,6 +36,8 @@ label{display:block;color:#a1a1aa;font-size:12px;margin:17px 0 7px}select,textar
   <option value="Qwen2.5-1.5B-Instruct-q4f32_1-MLC">Qwen 2.5 1.5B · Q4</option>
   <option value="SmolLM2-360M-Instruct-q4f32_1-MLC" selected>SmolLM2 360M · Q4</option>
  </select>
+ <label for="speedMode">Generation speed</label>
+ <select id="speedMode"><option value="96" selected>Quick · 96 tokens</option><option value="192">Balanced · 192 tokens</option><option value="384">Long · 384 tokens</option></select>
  <button id="load" class="primary full">Load model</button>
  <button id="unload" class="full" disabled>Unload model</button>
  <div class="status"><div id="statusText">Not loaded. Choose a model and press Load model.</div><div class="bar"><span id="progress"></span></div></div>
@@ -104,9 +106,10 @@ function addBubble(role, content) {
 function estimateTokens(text) {
   return Math.max(1, Math.round(text.trim().split(/\s+/).filter(Boolean).length * 1.3));
 }
-function updateMetrics(text, elapsed) {
-  const tokens = estimateTokens(text);
-  lastRate = tokens / Math.max(elapsed,0.001);
+function updateMetrics(text, elapsed, usage) {
+  const tokens = usage?.completion_tokens || estimateTokens(text);
+  const decodeRate = usage?.extra?.decode_tokens_per_s;
+  lastRate = typeof decodeRate === "number" ? decodeRate : tokens / Math.max(elapsed,0.001);
   lastDuration = elapsed;
   runCount++;
   $("tok").textContent = lastRate.toFixed(1);
@@ -171,12 +174,15 @@ async function generate(messages, target) {
   $("benchmark").disabled = true;
   const started = performance.now();
   let output = "";
+  let finalUsage = null;
   try {
     const stream = await engine.chat.completions.create({
       messages,
-      temperature: 0.7,
-      max_tokens: 256,
-      stream: true
+      temperature: 0.35,
+      top_p: 0.9,
+      max_tokens: Number($("speedMode").value),
+      stream: true,
+      stream_options: { include_usage: true }
     });
     for await (const chunk of stream) {
       const part = chunk.choices?.[0]?.delta?.content;
@@ -185,9 +191,10 @@ async function generate(messages, target) {
         target.textContent = output;
         $("chat").scrollTop = $("chat").scrollHeight;
       }
+      if (chunk.usage) finalUsage = chunk.usage;
     }
     const elapsed = (performance.now() - started) / 1000;
-    updateMetrics(output,elapsed);
+    updateMetrics(output,elapsed,finalUsage);
     return output;
   } catch(error) {
     target.textContent = "Generation error: " + (error?.message || String(error));
@@ -202,7 +209,9 @@ async function sendMessage() {
   if (!text || !engine || busy) return;
   $("prompt").value = "";
   addBubble("user",text);
-  const messages = [...history,{role:"user",content:text}];
+  // Keep only recent turns so long conversations do not make every prompt slower.
+  const recentHistory = history.slice(-8);
+  const messages = [...recentHistory,{role:"user",content:text}];
   const target = addBubble("assistant","Thinking…");
   const answer = await generate(messages,target);
   if (answer !== null) history = [...messages,{role:"assistant",content:answer}];
